@@ -27,6 +27,7 @@ import org.firstinspires.ftc.teamcode.System.AutoAim;
 @Autonomous(group = "Autonomous")
 public class Red_Right_Only extends LinearOpMode {
 
+    private Lights lights;
     public static double AUTO_PARK_TRIGGER_SECONDS = 27.0;
     public static double SIDE_A_TAG_TIMEOUT_SECONDS = .01;
     public static int REQUIRED_TAG_DETECTIONS = 3;
@@ -180,6 +181,7 @@ public class Red_Right_Only extends LinearOpMode {
     /** Always monitors the 25-second limit, even during AprilTag waits. */
     private Action parkAtTimeout(MecanumDriveBiobuzz drive,
                                  Launcher launcher, Intake intake,
+                                 Vision vision,
                                  Action normalSequence) {
         return new Action() {
             private Action emergencyPark;
@@ -188,6 +190,7 @@ public class Red_Right_Only extends LinearOpMode {
             @Override
             public boolean run(TelemetryPacket packet) {
                 launcher.updatePollenLauncher();
+                lights.updateAimLight(vision);
                 double elapsed = getRuntime();
 
                 packet.put("Auto Elapsed Seconds", elapsed);
@@ -262,6 +265,9 @@ public class Red_Right_Only extends LinearOpMode {
         MatchSettings.setAlliance(MatchSettings.Alliance.RED);
         Vision vision = new Vision(hardwareMap);
         AutoAim autoAim = new AutoAim(drive, vision);
+
+        lights = new Lights(hardwareMap);
+        lights.setAllianceLights();
 
         telemetry = new MultipleTelemetry(
                 telemetry, FtcDashboard.getInstance().getTelemetry());
@@ -339,7 +345,7 @@ public class Red_Right_Only extends LinearOpMode {
             if (isStopRequested()) return;
             resetRuntime();
 
-            Actions.runBlocking(parkAtTimeout(drive, launcher, intake, normalSequence));
+            Actions.runBlocking(parkAtTimeout(drive, launcher, intake,vision,normalSequence));
 
             drive.updatePoseEstimate();
             Pose2d finalPose = drive.localizer.getPose();
@@ -354,6 +360,10 @@ public class Red_Right_Only extends LinearOpMode {
             try {
                 stopMechanisms(launcher, intake);
             } finally {
+                lights.lightOff(0);
+                lights.lightOff(1);
+                lights.lightOff(2);
+
                 vision.close();
             }
         }

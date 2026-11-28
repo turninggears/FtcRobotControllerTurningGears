@@ -10,6 +10,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.sun.tools.javac.tree.DCTree;
+
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 @Config
@@ -17,6 +19,7 @@ public class Intake {
 
     public static double INTAKE_POWER = 1.0;
     public static double FRONT_INTAKE_POWER = 1.0;
+    public  static double DEFLECTOR_POWER = 1.0;
 
     public static double RAMP_UP = 0.50;
     public static double RAMP_DOWN = 0;
@@ -28,6 +31,9 @@ public class Intake {
 
     DcMotorEx intakeMotor;
     DcMotorEx frontIntakeMotor;
+
+    DcMotorEx deflectorMotor;
+
 
     //new 11/3
     private boolean frontIntakeReversed = false;
@@ -49,6 +55,25 @@ public class Intake {
 
         intakeMotor.setZeroPowerBehavior(
                 DcMotor.ZeroPowerBehavior.BRAKE);
+
+        //Deflector Motor
+        deflectorMotor = hardwareMap.get(
+                DcMotorEx.class, "Deflector Motor"
+        );
+
+        deflectorMotor.setDirection(
+                DcMotorEx.Direction.FORWARD
+        );
+
+        deflectorMotor.setZeroPowerBehavior(
+                DcMotorEx.ZeroPowerBehavior.BRAKE
+        );
+
+        deflectorMotor.setMode(
+                DcMotor.RunMode.RUN_WITHOUT_ENCODER
+        );
+
+
 
         // Front intake motor
         frontIntakeMotor = hardwareMap.get(
@@ -81,27 +106,42 @@ public class Intake {
     // =====================================
 
     public void start() {
-        intakeRunning = true;//added 11/3
-        frontIntakeReversed = false;//added 11/3
+        intakeRunning = true;
+        frontIntakeReversed = false;
 
         intakeMotor.setPower(-INTAKE_POWER);
         frontIntakeMotor.setPower(FRONT_INTAKE_POWER);
     }
 
     public void stop() {
-        intakeRunning = true;//added 11/3
+        intakeRunning = true;
         intakeMotor.setPower(0);
         frontIntakeMotor.setPower(0);
     }
 
     public void reverse() {
-        intakeRunning = true;// 11/3
-        frontIntakeReversed = true;// 11/3
+        intakeRunning = true;
+        frontIntakeReversed = true;
 
         intakeMotor.setPower(INTAKE_POWER);
         frontIntakeMotor.setPower(-FRONT_INTAKE_POWER);
     }
 
+    // =====================================
+// DEFLECTOR MOTOR
+// =====================================
+
+    public void startDeflector() {
+        deflectorMotor.setPower(DEFLECTOR_POWER);
+    }
+
+    public void reverseDeflector() {
+        deflectorMotor.setPower(-DEFLECTOR_POWER);
+    }
+
+    public void stopDeflector() {
+        deflectorMotor.setPower(0);
+    }
 
     // =====================================
     // FRONT INTAKE MOTOR
@@ -109,7 +149,7 @@ public class Intake {
 
     public void startFrontIntake() {
 
-        frontIntakeReversed = false;//  11/3
+        frontIntakeReversed = false;
         frontIntakeMotor.setPower(FRONT_INTAKE_POWER);
     }
 
@@ -157,6 +197,20 @@ public class Intake {
         // Update internal tracking
         intakeRunning = mainDirection != 0;
         frontIntakeReversed = frontDirection < 0;
+    }
+
+    // =====================================
+// DIRECT DEFLECTOR CONTROL FOR TELEOP
+// =====================================
+
+//  1 = Forward
+// -1 = Reverse
+//  0 = Stopped
+
+    public void setDeflectorDirection(int direction) {
+        deflectorMotor.setPower(
+                DEFLECTOR_POWER * direction
+        );
     }
 
     // =====================================
@@ -209,6 +263,30 @@ public class Intake {
         };
     }
 
+    // =====================================
+// DEFLECTOR MOTOR ACTIONS
+// =====================================
+
+    public Action startDeflectorAction() {
+        return packet -> {
+            startDeflector();
+            return false;
+        };
+    }
+
+    public Action reverseDeflectorAction() {
+        return packet -> {
+            reverseDeflector();
+            return false;
+        };
+    }
+
+    public Action stopDeflectorAction() {
+        return packet -> {
+            stopDeflector();
+            return false;
+        };
+    }
     // =====================================
     // RAMP ACTIONS
     // =====================================

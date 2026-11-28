@@ -268,6 +268,9 @@ public class CompTeleOp extends OpMode {
             // Start both intake motors forward
             intake.start();
 
+            // Start intake deflector
+            intake.startDeflector();
+
             // Start pollen launcher
             launcher.startPollenLauncher();
 
@@ -563,6 +566,13 @@ public class CompTeleOp extends OpMode {
 
             intake.start();
 
+        }
+
+        //Deflector Button Control
+        if (gamepad2.right_trigger > 0.5) {
+            intake.reverseDeflector();
+        } else {
+            intake.startDeflector();
         }
         /* ========================================
      Update Color Sensor data
@@ -954,6 +964,7 @@ public class CompTeleOp extends OpMode {
 
         if (intake != null) {
             intake.stop();
+            intake.startDeflector();
         }
 
         if (vision != null) {

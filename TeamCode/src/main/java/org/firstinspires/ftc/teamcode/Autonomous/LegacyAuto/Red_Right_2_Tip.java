@@ -20,6 +20,7 @@ import org.firstinspires.ftc.teamcode.System.Launcher;
 import org.firstinspires.ftc.teamcode.System.MatchSettings;
 import org.firstinspires.ftc.teamcode.System.Vision;
 import org.firstinspires.ftc.teamcode.System.Lights;
+import org.firstinspires.ftc.teamcode.System.AutoAim;
 
 @Config
 @Autonomous(group = "Autonomous")
@@ -259,6 +260,7 @@ public class Red_Right_2_Tip extends LinearOpMode {
 
         MatchSettings.setAlliance(MatchSettings.Alliance.RED);
         Vision vision = new Vision(hardwareMap);
+        AutoAim autoAim = new AutoAim(drive, vision);
 
         telemetry = new MultipleTelemetry(
                 telemetry, FtcDashboard.getInstance().getTelemetry());

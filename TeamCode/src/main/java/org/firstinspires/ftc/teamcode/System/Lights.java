@@ -75,18 +75,21 @@ public class Lights {
 
     // AUTONOMOUS APRILTAG INDICATOR
     public void updateAimLight(Vision vision) {
-        if (vision.isAllianceClusterVisible()) {
 
-            double correction = vision.getAllianceAimCorrection();
+        Double correction =
+                AutoAim.getAdjustedAimCorrection(vision);
 
-            if (Math.abs(correction) <= 2.0) {
-                setColor(MatchSettings.LightColors.LIGHT_GREEN, 0);
-            } else {
-                setColor(MatchSettings.LightColors.LIGHT_YELLOW, 0);
-            }
+        if (correction == null) {
+
+            lightOff(0);
+
+        } else if (AutoAim.isAligned(correction)) {
+
+            setColor(MatchSettings.LightColors.LIGHT_GREEN, 0);
 
         } else {
-            lightOff(0);
+
+            setColor(MatchSettings.LightColors.LIGHT_YELLOW, 0);
         }
     }
 }

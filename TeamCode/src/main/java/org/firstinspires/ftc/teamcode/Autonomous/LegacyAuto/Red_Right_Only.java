@@ -282,7 +282,8 @@ public class Red_Right_Only extends LinearOpMode {
                 }),
                 intake.startIntakeAction(),
                 driveTo(drive, LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
-                waitSeconds(1),
+                waitSeconds(.5),
+                autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
                 driveTo(drive, GARDEN_END_X, GARDEN_END_Y, 270
                 ),
@@ -295,6 +296,7 @@ public class Red_Right_Only extends LinearOpMode {
                 waitSeconds(1.0),
                 checkAprilTag(vision, "Side A", 0.0, sideATag),
                 waitSeconds(1.0),
+                autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
                 new ParallelAction(
                         intake.rampsDownAction(),
@@ -311,6 +313,7 @@ public class Red_Right_Only extends LinearOpMode {
                         intake.rampsUpAction()
                 ),
                 checkAprilTag(vision, "Side A", 0.0, sideATag),
+                autoAim.aimAction(),
                 launcher.launchFourPollenAction()
 
 

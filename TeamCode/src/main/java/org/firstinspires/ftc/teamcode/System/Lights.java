@@ -65,4 +65,28 @@ public class Lights {
     public void lightOn(int light) {
         lights[light].setPosition(1.0);
     }
+
+    // AUTONOMOUS ALLIANCE LIGHTS
+    public void setAllianceLights() {
+        setColor(MatchSettings.getAlliance(), 1);
+        setColor(MatchSettings.getAlliance(), 2);
+        lightOff(0);
+    }
+
+    // AUTONOMOUS APRILTAG INDICATOR
+    public void updateAimLight(Vision vision) {
+        if (vision.isAllianceClusterVisible()) {
+
+            double correction = vision.getAllianceAimCorrection();
+
+            if (Math.abs(correction) <= 2.0) {
+                setColor(MatchSettings.LightColors.LIGHT_GREEN, 0);
+            } else {
+                setColor(MatchSettings.LightColors.LIGHT_YELLOW, 0);
+            }
+
+        } else {
+            lightOff(0);
+        }
+    }
 }

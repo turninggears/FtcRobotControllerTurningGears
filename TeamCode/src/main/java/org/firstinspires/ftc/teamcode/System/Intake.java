@@ -62,7 +62,7 @@ public class Intake {
         );
 
         deflectorMotor.setDirection(
-                DcMotorEx.Direction.FORWARD
+                DcMotorEx.Direction.REVERSE
         );
 
         deflectorMotor.setZeroPowerBehavior(

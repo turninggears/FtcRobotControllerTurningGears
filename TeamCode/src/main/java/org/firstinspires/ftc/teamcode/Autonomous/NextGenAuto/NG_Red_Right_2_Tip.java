@@ -23,15 +23,22 @@ public class NG_Red_Right_2_Tip extends MainAuto {
 
     @Override
     protected Action buildSequence() {
-
+        Action opening = new SequentialAction(
+                launcher.startPollenLauncherAction(),
+                setLauncherVelocity(1190),
+                intake.startIntakeAction(),
+                driveTo(drive, )
+        );
         //Add Sequences here
 
+
+        //===============================
+        //AUTONOMOUS EXECUTION ORDER
+        //===============================
+
+        return new SequentialAction(
+                opening
+
+        );
     }
-    //===============================
-    //AUTONOMOUS EXECUTION ORDER
-    //===============================
-
-    return new SequentialAction(
-
-    );
 }

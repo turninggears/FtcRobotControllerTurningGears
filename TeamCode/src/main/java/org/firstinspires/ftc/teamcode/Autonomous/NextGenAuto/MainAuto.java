@@ -98,17 +98,13 @@ public abstract class MainAuto extends LinearOpMode {
     // GARDEN POSITIONS
     // =====================================
 
-    protected double RED_GARDEN_START_X = 70;
-    protected double RED_GARDEN_START_Y = -50;
 
-    protected double BLUE_GARDEN_START_X = 70;
-    protected double BLUE_GARDEN_START_Y = -50;
 
     protected double RED_GARDEN_END_X = 68;
     protected double RED_GARDEN_END_Y = -63.5;
 
     protected double BLUE_GARDEN_END_X = 68;
-    protected double BLUE_GARDEN_END_Y = -63.5;
+    protected double BLUE_GARDEN_END_Y = -61;
 
     // =====================================
     // FLOWER A POSITIONS
@@ -121,10 +117,10 @@ public abstract class MainAuto extends LinearOpMode {
     protected double RED_FLOWER_A_PICK_Y = -53;
 
     protected double BLUE_FLOWER_A_LINE_X = 24;
-    protected double BLUE_FLOWER_A_LINE_Y = -48;
+    protected double BLUE_FLOWER_A_LINE_Y = -50;
 
     protected double BLUE_FLOWER_A_PICK_X = 24;
-    protected double BLUE_FLOWER_A_PICK_Y = -53;
+    protected double BLUE_FLOWER_A_PICK_Y = -60;
 
     // =====================================
     // SIDE B WAYPOINT
@@ -174,7 +170,7 @@ public abstract class MainAuto extends LinearOpMode {
     protected double RIGHT_PARK_HEADING = 90;
 
     protected double LEFT_PARK_X = -50;
-    protected double LEFT_PARK_Y = -53;
+    protected double LEFT_PARK_Y = -54;
     protected double LEFT_PARK_HEADING = 90;
 
     //selected parking position

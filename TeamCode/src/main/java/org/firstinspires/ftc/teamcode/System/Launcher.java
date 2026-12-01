@@ -22,7 +22,7 @@ import com.acmerobotics.roadrunner.ftc.Actions;
 
 public class Launcher {
 
-    public static double LAUNCHER_VELOCITY = 1200;
+    public static double LAUNCHER_VELOCITY = 1205;
     public static double LAUNCHER_IDLE_VELOCITY = 800;
 
     // Gate Servo Setting - Adjust after testing
@@ -253,6 +253,14 @@ public class Launcher {
                 new SleepAction(AUTO_GATE_OPEN_TIME),
 
                 // Close pollen gate
+                closePollenGateAction
+        );
+    }
+    // Launch pollen with a custom gate-open duration
+    public Action launchFourPollenAction(double durationSeconds) {
+        return new SequentialAction(
+                openPollenGateAction,
+                new SleepAction(durationSeconds),
                 closePollenGateAction
         );
     }

@@ -1,5 +1,5 @@
 
-package org.firstinspires.ftc.teamcode.Autonomous.LegacyAuto;
+package org.firstinspires.ftc.teamcode.Autonomous_Archive;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
@@ -16,6 +16,7 @@ import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.RoadRunner.MecanumDriveBiobuzz;
@@ -28,8 +29,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Config
-@Autonomous(name = "BioBuzz Red Right A", group = "Autonomous")
-public class BioBuzzRedRight_A extends LinearOpMode {
+@Disabled
+@Autonomous(name = "BioBuzz Blue Right A", group = "Autonomous")
+public class BioBuzzBlueRight_A extends LinearOpMode {
 
     public static double AUTO_PARK_TRIGGER_SECONDS = 23.0;
     public static int REQUIRED_TAG_DETECTIONS = 3;
@@ -216,7 +218,7 @@ public class BioBuzzRedRight_A extends LinearOpMode {
                 new Intake(hardwareMap, telemetry);
 
         // Select RED alliance before initializing Vision.
-        MatchSettings.setAlliance(MatchSettings.Alliance.RED);
+        MatchSettings.setAlliance(MatchSettings.Alliance.BLUE);
 
         Vision vision = new Vision(hardwareMap);
 
@@ -225,30 +227,11 @@ public class BioBuzzRedRight_A extends LinearOpMode {
                 FtcDashboard.getInstance().getTelemetry()
         );
 
-        telemetry.addData("Alliance", "RED");
-        telemetry.addData("Autonomous", "Red Right B");
+        telemetry.addData("Alliance", "BLUE");
+        telemetry.addData("Autonomous", "BLUE Right A");
+        telemetry.addLine("Waiting for START");
+        telemetry.update();
 
-// Display current heading during INIT
-        while (opModeInInit()) {
-
-            drive.updatePoseEstimate();
-
-            Pose2d currentPose = drive.localizer.getPose();
-
-            double headingDegrees =
-                    Math.toDegrees(currentPose.heading.toDouble());
-
-            headingDegrees =
-                    (headingDegrees % 360 + 360) % 360;
-
-            telemetry.addData("Pinpoint Heading", "%.1f", headingDegrees);
-            telemetry.addData("Pinpoint X", "%.1f", currentPose.position.x);
-            telemetry.addData("Pinpoint Y", "%.1f", currentPose.position.y);
-            telemetry.addLine("Waiting for START");
-            telemetry.update();
-
-            sleep(50);
-        }
         // ========================================
         // TRAJECTORIES
         // ========================================
@@ -257,7 +240,7 @@ public class BioBuzzRedRight_A extends LinearOpMode {
                 drive.actionBuilder(startPose)
                         .setTangent(Math.toRadians(0))
                         .strafeTo(new Vector2d(60, -10.5))
-                        .waitSeconds(2)
+                        .waitSeconds(2.5)
                         .endTrajectory();
 
         TrajectoryActionBuilder backToWall =
@@ -280,17 +263,16 @@ public class BioBuzzRedRight_A extends LinearOpMode {
         TrajectoryActionBuilder secondLaunchA =
                 gardenShiftPosition.fresh()
                         .strafeToLinearHeading(
-                                new Vector2d(60, -10.5),
+                                new Vector2d(60, -9.5),
                                 Math.toRadians(0)
                         )
-                        .turnTo(Math.toRadians(0))
-                        .waitSeconds(.25)
+                        .waitSeconds(1)
                         .endTrajectory();
 
         TrajectoryActionBuilder flowerALineUp =
                 secondLaunchA.fresh()
                         .strafeToLinearHeading(
-                                new Vector2d(28, -42),
+                                new Vector2d(24, -42),
                                 Math.toRadians(270)
                         )
                         .endTrajectory();
@@ -298,19 +280,19 @@ public class BioBuzzRedRight_A extends LinearOpMode {
         TrajectoryActionBuilder flowerAPickup =
                 flowerALineUp.fresh()
                         .setTangent(Math.toRadians(270))
-                        .strafeTo(new Vector2d(28, -52))
+                        .strafeTo(new Vector2d(24, -52))
                         .waitSeconds(1)
                         .endTrajectory();
 
-        TrajectoryActionBuilder backToFlowerALineUp =
+        TrajectoryActionBuilder backToFlowerALineup =
                 flowerAPickup.fresh()
-                        .strafeTo(new Vector2d(28,-42))
+                        .strafeTo(new Vector2d(24,-42))
                         .endTrajectory();
 
         TrajectoryActionBuilder thirdLaunchA =
-                backToFlowerALineUp.fresh()
+                backToFlowerALineup.fresh()
                         .strafeToLinearHeading(
-                                new Vector2d(60, -6.5),
+                                new Vector2d(60, -4.5),
                                 Math.toRadians(0)
                         )
                         .waitSeconds(1)
@@ -324,7 +306,7 @@ public class BioBuzzRedRight_A extends LinearOpMode {
         TrajectoryActionBuilder parkPositionA =
                 waypointA.fresh()
                         .strafeToLinearHeading(
-                                new Vector2d(-23, -54),
+                                new Vector2d(-35, -56),
                                 Math.toRadians(90)
                         )
                         .endTrajectory();
@@ -353,35 +335,21 @@ public class BioBuzzRedRight_A extends LinearOpMode {
 
         actions.add(launcher.startPollenLauncherAction());
         actions.add(intake.startIntakeAction());
-
-        // Launch 1: No AprilTag check.
         actions.add(launchPositionA.build());
         actions.add(launcher.launchFourPollenAction());
-
-        // Garden movement.
-        actions.add(backToWall.build());
+       // actions.add(backToWall.build());
         actions.add(gardenPosition.build());
         actions.add(gardenShiftPosition.build());
-
-        // Launch 2: Wait for RED alliance AprilTag.
         actions.add(secondLaunchA.build());
         actions.add(waitForAllianceAprilTag(vision));
-        actions.add(new SleepAction(.4));
+        actions.add(new SleepAction(.5));
         actions.add(launcher.launchFourPollenAction());
-
-        // Flower pickup.
         actions.add(driveAndRampDown);
         actions.add(flowerAPickup.build());
-        actions.add(backToFlowerALineUp.build());
+        actions.add(backToFlowerALineup.build());
         actions.add(driveAndRampUp);
-
-        // Launch 3: april tag check
         actions.add(waitForAllianceAprilTag(vision));
-        actions.add(new SleepAction(.4));
         actions.add(launcher.launchFourPollenAction());
-
-
-        // Normal parking through Waypoint A.
         actions.add(waypointA.build());
         actions.add(parkPositionA.build());
 

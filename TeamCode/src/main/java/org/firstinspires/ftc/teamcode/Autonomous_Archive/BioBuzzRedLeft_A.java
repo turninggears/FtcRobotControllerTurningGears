@@ -1,5 +1,5 @@
 
-package org.firstinspires.ftc.teamcode.Autonomous.LegacyAuto;
+package org.firstinspires.ftc.teamcode.Autonomous_Archive;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
@@ -16,6 +16,7 @@ import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.RoadRunner.MecanumDriveBiobuzz;
@@ -28,8 +29,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Config
-@Autonomous(name = "BioBuzz Blue Left A", group = "Autonomous")
-public class BioBuzzBlueLeft_A extends LinearOpMode {
+@Disabled
+@Autonomous(name = "BioBuzz Red Left A", group = "Autonomous")
+public class BioBuzzRedLeft_A extends LinearOpMode {
 
     // ========================================
     // AUTONOMOUS SETTINGS
@@ -258,7 +260,7 @@ public class BioBuzzBlueLeft_A extends LinearOpMode {
 
         // Default to RED alliance.
         MatchSettings.setAlliance(
-                MatchSettings.Alliance.BLUE
+                MatchSettings.Alliance.RED
         );
 
         // Initialize Vision after selecting alliance.
@@ -269,8 +271,8 @@ public class BioBuzzBlueLeft_A extends LinearOpMode {
                 FtcDashboard.getInstance().getTelemetry()
         );
 
-        telemetry.addData("Alliance", "BLUE");
-        telemetry.addData("Autonomous", "BLUE Left A");
+        telemetry.addData("Alliance", "RED");
+        telemetry.addData("Autonomous", "Red Left A");
         telemetry.addLine("Waiting for START");
         telemetry.update();
 
@@ -333,7 +335,7 @@ public class BioBuzzBlueLeft_A extends LinearOpMode {
         TrajectoryActionBuilder parkPositionB =
                 secondLaunchB.fresh()
                         .strafeToLinearHeading(
-                                new Vector2d(-48, -66),
+                                new Vector2d(-48, -65),
                                 Math.toRadians(90)
                         )
                         .endTrajectory();

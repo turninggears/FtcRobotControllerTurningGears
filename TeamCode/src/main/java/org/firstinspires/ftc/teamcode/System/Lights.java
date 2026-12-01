@@ -11,7 +11,7 @@ public class Lights {
 
     private final Servo[] lights = new Servo[3];
 
-    private static final double YELLOW = 0.350;
+    private static final double YELLOW = 0.355;
     private static final double GREEN = 0.512;
 
     private static final double RED = 0.280;
@@ -64,5 +64,32 @@ public class Lights {
 
     public void lightOn(int light) {
         lights[light].setPosition(1.0);
+    }
+
+    // AUTONOMOUS ALLIANCE LIGHTS
+    public void setAllianceLights() {
+        setColor(MatchSettings.getAlliance(), 1);
+        setColor(MatchSettings.getAlliance(), 2);
+        lightOff(0);
+    }
+
+    // AUTONOMOUS APRILTAG INDICATOR
+    public void updateAimLight(Vision vision) {
+
+        Double correction =
+                AutoAim.getAdjustedAimCorrection(vision);
+
+        if (correction == null) {
+
+            lightOff(0);
+
+        } else if (AutoAim.isAligned(correction)) {
+
+            setColor(MatchSettings.LightColors.LIGHT_GREEN, 0);
+
+        } else {
+
+            setColor(MatchSettings.LightColors.LIGHT_YELLOW, 0);
+        }
     }
 }

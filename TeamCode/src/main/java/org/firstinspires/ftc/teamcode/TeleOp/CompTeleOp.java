@@ -36,11 +36,11 @@ public class CompTeleOp extends OpMode {
     // DASHBOARD - AUTOMATIC AIM SETTINGS
     // ========================================
 
-    public static double AUTO_AIM_KP = 0.015;
+    public static double AUTO_AIM_KP = 0.025;
     public static double AUTO_AIM_MAX_TURN = 0.35;
-    public static double AUTO_AIM_MIN_TURN = 0.0;
+    public static double AUTO_AIM_MIN_TURN = 0.1;
 
-    public static double AUTO_AIM_OFFSET_DEGREES = 0.0;
+    public static double AUTO_AIM_OFFSET_DEGREES = 0.75;
 
     // Change to -1 if robot turns away
     // from the AprilTag instead of toward it.
@@ -55,16 +55,16 @@ public class CompTeleOp extends OpMode {
     public static boolean AUTO_VELOCITY_ENABLED = true;
 
     // Distance calibration points, inches.
-    public static double DISTANCE_1 = 40;
+    public static double DISTANCE_1 = 38;
     public static double DISTANCE_2 = 48.0;
     public static double DISTANCE_3 = 55.0;
     public static double DISTANCE_4 = 60.0;
 
     // Launcher Velocity Presets
-    public static double VELOCITY_1 = 1190.0;
-    public static double VELOCITY_2 = 1190.0;
-    public static double VELOCITY_3 = 1220.0;
-    public static double VELOCITY_4 = 1270.0;
+    public static double VELOCITY_1 = 1175.0;
+    public static double VELOCITY_2 = 1180.0;
+    public static double VELOCITY_3 = 1210.0;
+    public static double VELOCITY_4 = 1230.0;
 
     public static double BALL_ALPHA_THRESHOLD = 0.600;
 
@@ -111,20 +111,17 @@ public class CompTeleOp extends OpMode {
 
     private boolean firstLoop = true;
 
-    // ========================================
-    // INTAKE VARIABLES
-    // ========================================
+// ========================================
+// INTAKE CONTROL VARIABLES
+// ========================================
 
-    // 0 = stopped
-    // 1 = forward
-    // -1 = reverse
-    private int intakeDirection = 0;
+    // True = intake motors enabled
+// False = intake motors stopped
+    private boolean intakeEnabled = true;
 
-    //front intake direction tracking
-    private boolean frontIntakeReversed = false;
-
-    //tracks L2 presses for toggling
-    private boolean previousFrontReverseTrigger = false;
+    // Tracks previous L2 trigger state
+// so it toggles only once per press
+    private boolean previousIntakeToggleTrigger = false;
 
 
     // ========================================
@@ -132,7 +129,7 @@ public class CompTeleOp extends OpMode {
     // ========================================
 
     // Last calculated velocity, initialized to 1180.
-    private double baseTargetVelocity = 1190.0;
+    private double baseTargetVelocity = 1180.0;
 
     // Driver adjustment applied to every calculation.
     private double velocityOffset = 0.0;
@@ -261,12 +258,19 @@ public class CompTeleOp extends OpMode {
 
         if (firstLoop) {
 
-            intakeDirection = 1;
-            frontIntakeReversed = false;
-            previousFrontReverseTrigger = gamepad2.left_trigger> 0.5;
-            intake.start();//starts both intake motors forward
+            intakeEnabled = true;
 
-            launcher.startPollenLauncher();//starts pollen launcher
+            previousIntakeToggleTrigger =
+                    gamepad2.left_trigger > 0.5;
+
+            // Start both intake motors forward
+            intake.start();
+
+            // Start intake deflector
+            intake.startDeflector();
+
+            // Start pollen launcher
+            launcher.startPollenLauncher();
 
             firstLoop = false;
         }
@@ -314,11 +318,32 @@ public class CompTeleOp extends OpMode {
 
         // R1 - Half speed
         double speedMultiplier =
-                gamepad1.right_bumper ? 0.5 : 1.0;
+                gamepad1.right_trigger_pressed ? 0.3 : 1.0;
 
         Vector2d driveVector =
                 new Vector2d(forward, strafe);
 
+        // D-pad LEFT selects RED
+        if (gamepad1.dpad_left) {
+            MatchSettings.setAlliance(
+                    MatchSettings.Alliance.RED
+            );
+        }
+
+        // D-pad RIGHT selects BLUE
+        if (gamepad1.dpad_right) {
+            MatchSettings.setAlliance(
+                    MatchSettings.Alliance.BLUE
+            );
+        }
+
+        if (gamepad1.crossWasPressed()) {
+            launcher.openPollenGate();
+        }
+
+        if (gamepad1.crossWasReleased()) {
+            launcher.closePollenGate();
+        }
         // ====================================
         // FIELD-CENTRIC CONVERSION
         // ====================================
@@ -337,7 +362,7 @@ public class CompTeleOp extends OpMode {
         // GAMEPAD 1 CROSS - AUTO AIM
         // ====================================
 
-        aimingRequested = gamepad1.cross;
+        aimingRequested = gamepad1.right_bumper;
         aimingActive = false;
 
         if (aimingRequested && AUTO_AIM_ENABLED) {
@@ -379,6 +404,31 @@ public class CompTeleOp extends OpMode {
             aimStatus = "MANUAL";
         }
 
+// ====================================
+// LIGHT 1 - APRILTAG AIM STATUS
+// ====================================
+
+        if (aimCorrection == null || !Double.isFinite(aimCorrection)) {
+
+            // No valid alliance AprilTag detected
+            lights.lightOff(0);
+
+        } else if (Math.abs(aimCorrection + AUTO_AIM_OFFSET_DEGREES)
+                <= Vision.AIM_TOLERANCE_DEGREES) {
+
+            // Correct alliance AprilTag detected and aligned
+            lights.setColor(
+                    MatchSettings.LightColors.LIGHT_GREEN, 0
+            );
+
+        } else {
+
+            // Correct alliance AprilTag detected but not aligned
+            lights.setColor(
+                    MatchSettings.LightColors.LIGHT_YELLOW, 0
+            );
+        }
+
         // ====================================
         // APPLY DRIVE POWERS
         // ====================================
@@ -408,11 +458,9 @@ public class CompTeleOp extends OpMode {
         // GAMEPAD 2 - POLLEN GATE
         // ====================================
 
-        // Cross - Hold gate open
+        // Cross - Hold pollen gate open
         if (gamepad2.crossWasPressed()) {
             launcher.openPollenGate();
-            frontIntakeReversed = false;
-            intake.startFrontIntake();
         }
 
         if (gamepad2.crossWasReleased()) {
@@ -423,17 +471,10 @@ public class CompTeleOp extends OpMode {
         // GAMEPAD 2 - LAUNCHER CONTROLS
         // ====================================
 
-        // Circle - Forward
-        // resets front intake to in
+        // Circle - Start launcher forward
         if (gamepad2.circleWasPressed()) {
 
             launcher.startPollenLauncher();
-
-            frontIntakeReversed = false;
-
-            if (intakeDirection == 1) {
-                intake.startFrontIntake();
-            }
         }
 
         // Square - Reverse
@@ -468,86 +509,69 @@ public class CompTeleOp extends OpMode {
 
         launcher.updatePollenLauncher();
 
-        // ====================================
+// ====================================
 // GAMEPAD 2 - INTAKE CONTROLS
 // ====================================
 
-// R1 - Temporarily reverse both intake motors
-        if (gamepad2.rightBumperWasPressed()) {
-
-            intakeDirection = -1;
-
-            // Do not change frontIntakeReversed.
-            // This preserves the direction selected by L2.
-            intake.reverse();
-        }
-
-// R1 released - Restore previous front intake direction
-        if (gamepad2.rightBumperWasReleased()) {
-
-            intakeDirection = 1;
-
-            // Return main intake forward
-            intake.start();
-
-            // Restore front intake to its previous L2 setting
-            if (frontIntakeReversed) {
-                intake.reverseFrontIntake();
-            }
-        }
-
-// L1 - Toggle both intakes forward/stopped
-        else if (gamepad2.leftBumperWasPressed()) {
-
-            if (intakeDirection == 1) {
-
-                intakeDirection = 0;
-                frontIntakeReversed = false;
-
-                intake.stop();
-
-            } else if (!gamepad2.right_bumper) {
-
-                intakeDirection = 1;
-                frontIntakeReversed = false;
-
-                intake.start();
-            }
-        }
-
-        // ====================================
-// GAMEPAD 2 L2 - FRONT INTAKE TOGGLE
+// ====================================
+// L2 - TOGGLE BOTH INTAKES ON/OFF
 // ====================================
 
-// Detect L2 press
-        boolean frontReverseTrigger =
+        boolean intakeToggleTrigger =
                 gamepad2.left_trigger > 0.5;
 
-// Only toggle once per press
-        if (frontReverseTrigger && !previousFrontReverseTrigger) {
+// Toggle once each time L2 is pressed
+        if (intakeToggleTrigger && !previousIntakeToggleTrigger) {
 
-            // Only allow independent toggle
-            // when main intake is running forward
-            if (intakeDirection == 1) {
-
-                frontIntakeReversed = !frontIntakeReversed;
-
-                if (frontIntakeReversed) {
-
-                    // Reverse only front intake
-                    intake.reverseFrontIntake();
-
-                } else {
-
-                    // Return only front intake forward
-                    intake.startFrontIntake();
-                }
-            }
+            intakeEnabled = !intakeEnabled;
         }
 
-// Remember trigger state for next loop
-        previousFrontReverseTrigger = frontReverseTrigger;
+// Remember L2 state for next loop
+        previousIntakeToggleTrigger = intakeToggleTrigger;
 
+
+// ====================================
+// APPLY INTAKE MOTOR DIRECTIONS
+// ====================================
+
+// Intake disabled by L2
+        if (!intakeEnabled) {
+
+            intake.stop();
+
+        }
+
+// R1 - Reverse BOTH motors while held
+        else if (gamepad2.right_bumper) {
+
+            intake.reverse();
+
+        }
+
+// L1 - Reverse FRONT motor while held
+        else if (gamepad2.left_bumper) {
+
+            // Main intake forward
+            intake.start();
+
+            // Front intake reverse
+            intake.reverseFrontIntake();
+
+        }
+
+// Normal intake - BOTH motors forward
+        else {
+
+            intake.start();
+
+        }
+
+        //Deflector Button Control
+        if (gamepad2.right_trigger > 0.5) {
+            intake.reverseDeflector();
+        } else {
+            intake.startDeflector();
+        }
         /* ========================================
      Update Color Sensor data
     ======================================== */
@@ -565,7 +589,7 @@ public class CompTeleOp extends OpMode {
             String detectedColor =
                     ColorSensors.getColor(hue);
 
-            telemetry.addLine("");
+            /*telemetry.addLine("");
             telemetry.addData("===== SENSOR " + i + " =====", "");
 
             telemetry.addData("Sensor " + i + " Color", detectedColor);
@@ -574,47 +598,36 @@ public class CompTeleOp extends OpMode {
             telemetry.addData("Sensor " + i + " Red", "%.3f", colors.red);
             telemetry.addData("Sensor " + i + " Green", "%.3f", colors.green);
             telemetry.addData("Sensor " + i + " Blue", "%.3f", colors.blue);
-            telemetry.addData("Sensor " + i + " Alpha", "%.3f", colors.alpha);
+            telemetry.addData("Sensor " + i + " Alpha", "%.3f", colors.alpha);*/
         }
 
         readColorSensors();
+
+// ====================================
+// LIGHTS 2 AND 3 - POLLEN STATUS
+// ====================================
+
+// LIGHT 2 - Alliance color when sensor 0 detects pollen
+        if (sensorAlphas[0] >= BALL_ALPHA_THRESHOLD) {
+
+            lights.setColor(MatchSettings.getAlliance(), 1);
+
+        } else {
+
+            lights.lightOff(1);
+        }
+
+// LIGHT 3 - Alliance color when all 4 sensors detect pollen
         if (sensorAlphas[0] >= BALL_ALPHA_THRESHOLD
                 && sensorAlphas[1] >= BALL_ALPHA_THRESHOLD
                 && sensorAlphas[2] >= BALL_ALPHA_THRESHOLD
                 && sensorAlphas[3] >= BALL_ALPHA_THRESHOLD) {
-            for (int i = 0; i < 3; i++) {
-                lights.setColor(MatchSettings.getAlliance(), i);
-            }
+
+            lights.setColor(MatchSettings.getAlliance(), 2);
+
         } else {
-            if (sensorAlphas[0] <= BALL_ALPHA_THRESHOLD
-                    && sensorAlphas[1] <= BALL_ALPHA_THRESHOLD
-                    && sensorAlphas[2] <= BALL_ALPHA_THRESHOLD
-                    && sensorAlphas[3] <= BALL_ALPHA_THRESHOLD) {
-                lights.setColor(MatchSettings.LightColors.LIGHT_YELLOW, 0);
-                for (int i = 1; i <= 2; i++) {
-                    lights.lightOff(i);
-                };
-            } else {
-                if (sensorAlphas[0] >= BALL_ALPHA_THRESHOLD || sensorAlphas[1] >= BALL_ALPHA_THRESHOLD) {
-                    lights.setColor(MatchSettings.LightColors.LIGHT_GREEN, 0);
-                } else {
-                    lights.lightOff(0);
-                }
 
-                if (sensorAlphas[2] >= BALL_ALPHA_THRESHOLD) {
-                    lights.setColor(MatchSettings.LightColors.LIGHT_GREEN, 1);
-                } else {
-                    lights.lightOff(1);
-                }
-
-                if (sensorAlphas[3] >= BALL_ALPHA_THRESHOLD) {
-                    lights.setColor(MatchSettings.LightColors.LIGHT_GREEN, 2);
-                } else {
-                    lights.lightOff(2);
-                }
-
-            }
-
+            lights.lightOff(2);
         }
         // ====================================
         // TELEMETRY
@@ -816,12 +829,14 @@ public class CompTeleOp extends OpMode {
                 MatchSettings.getAlliance()
         );
 
-        telemetry.addData(
+        /*telemetry.addData(
                 "Camera",
                 vision.isCameraStreaming()
                         ? "Streaming"
                         : "Not Streaming"
         );
+
+         */
 
         telemetry.addData(
                 "Detected Cluster",
@@ -869,10 +884,12 @@ public class CompTeleOp extends OpMode {
         telemetry.addLine("===== LAUNCHER =====");
 
 
-        telemetry.addData(
+        /*telemetry.addData(
                 "Base Target Velocity",
                 baseTargetVelocity
         );
+
+         */
 
         telemetry.addData(
                 "Velocity Offset",
@@ -890,7 +907,7 @@ public class CompTeleOp extends OpMode {
                 launcher.getPollenLauncherVelocity()
         );
 
-        telemetry.addLine("");
+       /* telemetry.addLine("");
         telemetry.addLine("===== DRIVING =====");
 
         telemetry.addData(
@@ -900,6 +917,8 @@ public class CompTeleOp extends OpMode {
                         : "Robot Centric"
         );
 
+        */
+
         telemetry.addData(
                 "Robot Heading (deg)",
                 Math.toDegrees(
@@ -907,13 +926,15 @@ public class CompTeleOp extends OpMode {
                 )
         );
 
-        telemetry.addLine("");
+      /*  telemetry.addLine("");
         telemetry.addLine("GAMEPAD 1:");
         telemetry.addLine("Cross = Hold Auto Aim");
         telemetry.addLine("Triangle = Field/Robot Centric");
         telemetry.addLine("Square = Reset Heading");
         telemetry.addLine("R1 = 50% Speed");
         telemetry.addLine("L1 = Hold Ramps Down");
+
+       */
 
         telemetry.update();
     }
@@ -941,13 +962,21 @@ public class CompTeleOp extends OpMode {
 
         if (intake != null) {
             intake.stop();
+            intake.startDeflector();
         }
 
         if (vision != null) {
             vision.close();
         }
 
-        intakeDirection = 0;
+// Turn off all lights when TeleOp stops
+        if (lights != null) {
+            lights.lightOff(0);
+            lights.lightOff(1);
+            lights.lightOff(2);
+        }
+
+
     }
 
     private void readColorSensors() {

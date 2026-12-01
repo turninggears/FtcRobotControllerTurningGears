@@ -12,42 +12,39 @@ import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.teamcode.RoadRunner.MecanumDriveBiobuzz;
+import org.firstinspires.ftc.teamcode.MecanumDriveBiobuzz;
 import org.firstinspires.ftc.teamcode.System.Intake;
 import org.firstinspires.ftc.teamcode.System.Launcher;
 import org.firstinspires.ftc.teamcode.System.MatchSettings;
 import org.firstinspires.ftc.teamcode.System.Vision;
+import org.firstinspires.ftc.teamcode.System.Lights;
+import org.firstinspires.ftc.teamcode.System.AutoAim;
 
 @Config
-@Disabled
-@Autonomous(name = "BioBuzz Red Right B", group = "Autonomous")
-public class BioBuzzRedRight_B extends LinearOpMode {
+@Autonomous(group = "Autonomous")
+public class Blue_Right_2_Tip extends LinearOpMode {
 
-    public static double AUTO_PARK_TRIGGER_SECONDS = 24.0;
-    public static double SIDE_A_TAG_TIMEOUT_SECONDS = 1.0;
+    public static double AUTO_PARK_TRIGGER_SECONDS = 27.0;
+    public static double SIDE_A_TAG_TIMEOUT_SECONDS = .01;
     public static int REQUIRED_TAG_DETECTIONS = 3;
-    public static double GARDEN_WAIT_SECONDS = 0.5;
-    public static double FLOWER_A_WAIT_SECONDS = 1.0;
-    public static double FLOWER_B_WAIT_SECONDS = 1.0;
+    public static double GARDEN_WAIT_SECONDS = 0.01;
+    public static double FLOWER_A_WAIT_SECONDS = .5;//was.75
+    public static double FLOWER_B_WAIT_SECONDS = .75;
 
     // Field coordinates, inches. Headings are degrees.
-    public static double LAUNCH_A_X = 60, LAUNCH_A_Y = -10.5;
-    public static double LAUNCH_A_RETURN_X = 60, LAUNCH_A_RETURN_Y = -10.5;
-    public static double GARDEN_START_X = 65, GARDEN_START_Y = -55;
-    public static double GARDEN_END_X = 60, GARDEN_END_Y = -55;
-    public static double FLOWER_A_LINE_X = 28, FLOWER_A_LINE_Y = -42;
-    public static double FLOWER_A_PICK_X = 28, FLOWER_A_PICK_Y = -52;
-    public static double PUSH_WAYPOINT_1_X = 4, PUSH_WAYPOINT_1_Y = -56;
-    public static double PARTNER_PARK_X = -5, PARTNER_PARK_Y = -56;
-    public static double PUSH_WAYPOINT_2_X = 4, PUSH_WAYPOINT_2_Y = -36;
-    public static double B_WAYPOINT_X = -38, B_WAYPOINT_Y = -36;
-    public static double LAUNCH_B_X = -60, LAUNCH_B_Y = -13.5;
-    public static double FLOWER_B_LINE_X = -50, FLOWER_B_LINE_Y = -28;
-    public static double FLOWER_B_PICK_X = -61.5, FLOWER_B_PICK_Y = -28;
-    public static double PARK_B_X = -48, PARK_B_Y = -65;
+    public static double LAUNCH_A_X = 60, LAUNCH_A_Y = -35, LAUNCH_A_HEADING = 325;
+    public static double LAUNCH_A_TAG_READ_X = 60, LAUNCH_A_TAG_READ_Y = -35;
+    public static double GARDEN_START_X = 68, GARDEN_START_Y = -50;
+    public static double GARDEN_END_X = 67, GARDEN_END_Y = -60;
+    public static double FLOWER_A_LINE_X = 30, FLOWER_A_LINE_Y = -50;
+    public static double FLOWER_A_PICK_X = 30, FLOWER_A_PICK_Y = -62;
+     public static double B_WAYPOINT_X = -15, B_WAYPOINT_Y = -35;
+    public static double LAUNCH_B_X = -54, LAUNCH_B_Y = -12, LAUNCH_B_HEADING = 185;
+    public static double FLOWER_B_LINE_X = -50, FLOWER_B_LINE_Y = -25;
+    public static double FLOWER_B_PICK_X = -58, FLOWER_B_PICK_Y = -20;
+    public static double PARK_A_X = -23, PARK_A_Y = -54;
 
     private void stopMechanisms(Launcher launcher, Intake intake) {
         launcher.stopPollenLauncher();
@@ -75,7 +72,39 @@ public class BioBuzzRedRight_B extends LinearOpMode {
                                     Math.toRadians(headingDegrees))
                             .build();
                 }
-                return trajectory.run(packet);
+                boolean running = trajectory.run(packet);
+
+                drive.updatePoseEstimate();
+                Pose2d actualPose = drive.localizer.getPose();
+
+                packet.put("Drive Target X", x);
+                packet.put("Drive Target Y", y);
+                packet.put("Drive Actual X", actualPose.position.x);
+                packet.put("Drive Actual Y", actualPose.position.y);
+                packet.put("Drive Heading",
+                        Math.toDegrees(actualPose.heading.toDouble()));
+
+                return running;
+            }
+        };
+    }
+    private Action turnTo(MecanumDriveBiobuzz drive, double headingDegrees) {
+        return new Action() {
+            private Action turnAction;
+
+            @Override
+            public boolean run(TelemetryPacket packet) {
+                if (turnAction == null) {
+                    drive.updatePoseEstimate();
+
+                    Pose2d currentPose = drive.localizer.getPose();
+
+                    turnAction = drive.actionBuilder(currentPose)
+                            .turnTo(Math.toRadians(headingDegrees))
+                            .build();
+                }
+
+                return turnAction.run(packet);
             }
         };
     }
@@ -157,22 +186,48 @@ public class BioBuzzRedRight_B extends LinearOpMode {
 
             @Override
             public boolean run(TelemetryPacket packet) {
+                launcher.updatePollenLauncher();
                 double elapsed = getRuntime();
+
                 packet.put("Auto Elapsed Seconds", elapsed);
                 packet.put("Emergency Parking", parkingStarted);
 
+// Launcher telemetry
+                packet.put("Launcher Target Velocity", Launcher.LAUNCHER_VELOCITY);
+                packet.put("Launcher Actual Velocity", launcher.getPollenLauncherVelocity());
+
+                packet.put("Launcher Velocity Error",
+                        Launcher.LAUNCHER_VELOCITY - launcher.getPollenLauncherVelocity());
+
                 if (!parkingStarted && elapsed >= AUTO_PARK_TRIGGER_SECONDS) {
                     parkingStarted = true;
-                    stopMechanisms(launcher, intake);
+
+                    // Keep intake and launcher running during emergency parking.
+                    // Stop only the current driving movement.
                     stopDrive(drive);
-                    // Read Pinpoint again after interrupting the active path.
+
+                    // Read current Pinpoint position.
                     drive.updatePoseEstimate();
                     Pose2d currentPose = drive.localizer.getPose();
-                    emergencyPark = drive.actionBuilder(currentPose)
-                            .strafeToLinearHeading(
-                                    new Vector2d(PARK_B_X, PARK_B_Y),
-                                    Math.toRadians(90))
-                            .build();
+
+                    // Drive to park, then raise ramps and stop mechanisms.
+                    emergencyPark = new SequentialAction(
+
+                            drive.actionBuilder(currentPose)
+                                    .strafeToLinearHeading(
+                                            new Vector2d(PARK_A_X, PARK_A_Y),
+                                            Math.toRadians(90))
+                                    .build(),
+
+                            // Raise ramps only after reaching parking position
+                            intake.rampsUpAction(),
+
+                            // Stop intake and launcher after ramps are commanded UP
+                            packet2 -> {
+                                stopMechanisms(launcher, intake);
+                                return false;
+                            }
+                    );
                 }
 
                 if (parkingStarted) {
@@ -190,6 +245,12 @@ public class BioBuzzRedRight_B extends LinearOpMode {
         };
     }
 
+    Action noAction = packet -> false;
+
+    private Action checkIfHiveUpAction (Vision vision, boolean[] tag, Action ifTrue, Action ifFalse) {
+        return vision.chooseAction(tag[0], ifTrue, ifFalse);
+    }
+
     @Override
     public void runOpMode() {
         Pose2d startPose = new Pose2d(63.5, -10.5, Math.toRadians(0));
@@ -197,13 +258,14 @@ public class BioBuzzRedRight_B extends LinearOpMode {
         Launcher launcher = new Launcher(hardwareMap, telemetry);
         Intake intake = new Intake(hardwareMap, telemetry);
 
-        MatchSettings.setAlliance(MatchSettings.Alliance.RED);
+        MatchSettings.setAlliance(MatchSettings.Alliance.BLUE);
         Vision vision = new Vision(hardwareMap);
+        AutoAim autoAim = new AutoAim(drive, vision);
 
         telemetry = new MultipleTelemetry(
                 telemetry, FtcDashboard.getInstance().getTelemetry());
-        telemetry.addData("Autonomous", "BioBuzz Red Right B");
-        telemetry.addData("Alliance", "RED");
+        telemetry.addData("Autonomous", getClass().getSimpleName());
+        telemetry.addData("Alliance", MatchSettings.getAlliance());
         telemetry.addLine("Waiting for START");
         telemetry.update();
 
@@ -215,75 +277,73 @@ public class BioBuzzRedRight_B extends LinearOpMode {
         Action opening = new SequentialAction(
                 launcher.startPollenLauncherAction(),
                 intake.startIntakeAction(),
-                driveTo(drive, LAUNCH_A_X, LAUNCH_A_Y, 0),
-                waitSeconds(2.0),
+                driveTo(drive, LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
+                waitSeconds(1),
                 launcher.launchFourPollenAction(),
-                driveTo(drive, 65, -10.5, 285),
-                driveTo(drive, GARDEN_START_X, GARDEN_START_Y, 285),
-                driveTo(drive, GARDEN_END_X, GARDEN_END_Y, 285),
+                driveTo(drive, GARDEN_END_X, GARDEN_END_Y, 270
+                ),
                 waitSeconds(GARDEN_WAIT_SECONDS),
-                driveTo(drive, LAUNCH_A_RETURN_X, LAUNCH_A_RETURN_Y, 0),
+                driveTo(drive, LAUNCH_A_TAG_READ_X, LAUNCH_A_TAG_READ_Y, LAUNCH_A_HEADING),
                 checkAprilTag(vision, "Side A", SIDE_A_TAG_TIMEOUT_SECONDS, sideATag)
         );
 
 // Only execute this if Launch A sees its required tag.
         Action sideAOptional = new SequentialAction(
                 launcher.launchFourPollenAction(),
-
-                // Move to Flower A lineup while lowering ramps
                 new ParallelAction(
                         intake.rampsDownAction(),
                         driveTo(drive, FLOWER_A_LINE_X, FLOWER_A_LINE_Y, 270)),
-
-                // Move to Flower A pickup position
                 driveTo(drive, FLOWER_A_PICK_X, FLOWER_A_PICK_Y, 270),
-
-                // Wait at pickup position
-                waitSeconds(FLOWER_A_WAIT_SECONDS),
-
-                // Return to Flower A lineup
-
+                 intake.rampsShakeAction(),
+                 waitSeconds(FLOWER_A_WAIT_SECONDS),
                 driveTo(drive, FLOWER_A_LINE_X, FLOWER_A_LINE_Y, 270),
+                waitSeconds(.5),
                 intake.rampsUpAction()
         );
 
-        // Push partner, retreat, then cross to the B side.
-        Action partnerPushAndCross = new SequentialAction(
-                driveTo(drive, PUSH_WAYPOINT_1_X, PUSH_WAYPOINT_1_Y, 0),
-                driveTo(drive, PARTNER_PARK_X, PARTNER_PARK_Y, 0),
-                driveTo(drive, PUSH_WAYPOINT_1_X, PUSH_WAYPOINT_1_Y, 0),
-                driveTo(drive, PUSH_WAYPOINT_2_X, PUSH_WAYPOINT_2_Y, 0),
-                driveTo(drive, B_WAYPOINT_X, B_WAYPOINT_Y, 180),
-                driveTo(drive, -50,-40,180),
-                driveTo(drive, LAUNCH_B_X, LAUNCH_B_Y, 180),
-                checkAprilTag(vision, "Side B", 0, sideBTag)
-        );
+        // New go to left side option
 
         // Side B: launch, collect Flower B, return and launch again.
         Action sideBSequence = new SequentialAction(
+                driveTo(drive, B_WAYPOINT_X, B_WAYPOINT_Y,LAUNCH_B_HEADING),
+                new ParallelAction(
+                    driveTo(drive, LAUNCH_B_X, LAUNCH_B_Y,LAUNCH_B_HEADING),
+                    intake.rampsDownAction(),
+                        packet -> {
+                            Launcher.LAUNCHER_VELOCITY = 1180;
+                            return false;
+                        }
+                ),
+                checkAprilTag(vision, "Side B Return" , 0, sideBReturnTag),
                 launcher.launchFourPollenAction(),
-                new ParallelAction(
-                        intake.rampsDownAction(),
-                        driveTo(drive, FLOWER_B_LINE_X, FLOWER_B_LINE_Y, 180)),
-                waitSeconds(0.75),
-                driveTo(drive, FLOWER_B_PICK_X, FLOWER_B_PICK_Y, 180),
-                waitSeconds(FLOWER_B_WAIT_SECONDS),
-                intake.rampsShakeAction(),
-                driveTo(drive, FLOWER_B_LINE_X, FLOWER_B_LINE_Y, 180),
-                new ParallelAction(
-                        intake.rampsUpAction(),
-                        driveTo(drive, LAUNCH_B_X, LAUNCH_B_Y, 180)),
-                checkAprilTag(vision, "Side B Return", 0, sideBReturnTag),
-                launcher.launchFourPollenAction()
+                driveTo(drive, FLOWER_B_PICK_X,FLOWER_B_PICK_Y, 180),
+               intake.rampsShakeAction(),
+               turnTo(drive,190),
+               //driveTo(drive,LAUNCH_B_X,LAUNCH_B_Y,LAUNCH_B_HEADING),
+               launcher.launchFourPollenAction(2.5),
+               driveTo(drive,B_WAYPOINT_X,B_WAYPOINT_Y,270),
+               driveTo(drive,FLOWER_A_LINE_X,FLOWER_A_LINE_Y,270),
+               driveTo(drive,FLOWER_A_PICK_X,FLOWER_A_PICK_Y, 270),
+               new ParallelAction(
+               driveTo(drive,FLOWER_A_LINE_X,-44,270),
+                       checkAprilTag(vision,"Side A",SIDE_A_TAG_TIMEOUT_SECONDS,sideATag)
+               ));
+
+        Action endOptionalSequence = new SequentialAction(
+                driveTo(drive,LAUNCH_A_TAG_READ_X,LAUNCH_A_TAG_READ_Y,315)
         );
 
         // Normal finish also uses measured position, not a .fresh() chain.
         Action normalSequence = new SequentialAction(
                 opening,
                 ifDetected(sideATag, sideAOptional),
-                partnerPushAndCross,
-                ifDetected(sideBTag, sideBSequence),
-                driveTo(drive, PARK_B_X, PARK_B_Y, 90)
+                sideBSequence,
+                driveTo(drive, PARK_A_X, PARK_A_Y, 90),
+                intake.rampsUpAction(),
+                packet -> {
+                    stopMechanisms(launcher, intake);
+                    return false;
+                }
         );
 
         try {
@@ -295,11 +355,11 @@ public class BioBuzzRedRight_B extends LinearOpMode {
 
             drive.updatePoseEstimate();
             Pose2d finalPose = drive.localizer.getPose();
-            telemetry.addLine("=== AUTO COMPLETE ===");
-            telemetry.addData("X", finalPose.position.x);
-            telemetry.addData("Y", finalPose.position.y);
-            telemetry.addData("Heading (deg)",
-                    Math.toDegrees(finalPose.heading.toDouble()));
+           // telemetry.addLine("=== AUTO COMPLETE ===");
+            //telemetry.addData("X", finalPose.position.x);
+            //telemetry.addData("Y", finalPose.position.y);
+            //telemetry.addData("Heading (deg)",
+                    Math.toDegrees(finalPose.heading.toDouble());
             telemetry.update();
         } finally {
             stopDrive(drive);

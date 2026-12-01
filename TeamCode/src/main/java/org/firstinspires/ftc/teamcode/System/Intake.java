@@ -95,8 +95,8 @@ public class Intake {
         rightRamp.setDirection(Servo.Direction.REVERSE);
         leftRamp.setDirection(Servo.Direction.FORWARD);
 
-        rightRamp.scaleRange(0.2, 0.8);
-        leftRamp.scaleRange(0.2, 0.8);
+        rightRamp.scaleRange(0.4, 0.8);
+        leftRamp.scaleRange(0.4, 0.8);
 
         // Default both ramps up
         rampsUp();

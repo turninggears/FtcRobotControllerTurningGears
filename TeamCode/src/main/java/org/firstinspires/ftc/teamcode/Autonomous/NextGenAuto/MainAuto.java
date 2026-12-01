@@ -71,6 +71,12 @@ public abstract class MainAuto extends LinearOpMode {
     protected double LEFT_START_Y = -10.5;
     protected double LEFT_START_HEADING = 180;
 
+    protected double PARK_ONLY_START_X = -63.5;
+    protected double PARK_ONLY_START_Y = -53;
+
+    protected double PARK_ONLY_START_HEADING = 180;
+
+
     //selected starting position
     protected double START_X = Double.NaN;
     protected double START_Y = Double.NaN;
@@ -193,6 +199,7 @@ public abstract class MainAuto extends LinearOpMode {
     protected boolean[] sideATag = {false};
     protected boolean[] sideBTag = {false};
     protected boolean[] sideBReturnTag = {false};
+    protected boolean[] sideAReturnTag = {false};
 
     // =====================================
     // INDIVIDUAL AUTONOMOUS REQUIREMENTS
@@ -212,6 +219,12 @@ public abstract class MainAuto extends LinearOpMode {
         START_X = LEFT_START_X;
         START_Y = LEFT_START_Y;
         START_HEADING = LEFT_START_HEADING;
+    }
+
+    protected void startParkOnly() {
+        START_X = PARK_ONLY_START_X;
+        START_Y = PARK_ONLY_START_Y;
+        START_HEADING = PARK_ONLY_START_HEADING;
     }
 
     // =====================================

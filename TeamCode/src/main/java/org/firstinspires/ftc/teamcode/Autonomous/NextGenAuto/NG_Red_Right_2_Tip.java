@@ -40,30 +40,41 @@ public class NG_Red_Right_2_Tip extends MainAuto {
         );
         //Add Sequences here
 
-        Action sideAOptional = new SequentialAction(
+        Action option1 = new SequentialAction(
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
                 new ParallelAction(
                         intake.rampsDownAction(),
-                        driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270)),
+                        //driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270)),
+                        splineTo(RED_FLOWER_A_LINE_X,RED_FLOWER_A_LINE_Y,270,195,250),
                 driveTo(RED_FLOWER_A_PICK_X, RED_FLOWER_A_PICK_Y, 270),
                 intake.rampsShakeAction(),
                 waitSeconds(FLOWER_A_WAIT_SECONDS),
                 driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270),
                 waitSeconds(.5),
-                intake.rampsUpAction()
-        );
+                intake.rampsUpAction(),
+                new ParallelAction(
+                        splineTo(LAUNCH_B_X, LAUNCH_B_Y,
+                                LAUNCH_B_HEADING, 175, 135),
+                        intake.rampsDownAction(),
+                   setLauncherVelocity(1180)
+                ),
+                checkAprilTag(0, sideBReturnTag),
+                autoAim.aimAction(),
+                launcher.launchFourPollenAction(),
+                driveTo(RED_FLOWER_B_PICK_X,RED_FLOWER_B_PICK_Y, 180),
+                intake.rampsShakeAction(),
+               //turnTo(190),
+                autoAim.aimAction(),
+                launcher.launchFourPollenAction(2.5)
+        ));
 
-        Action sideBSequence = new SequentialAction(
-                //driveTo(drive, B_WAYPOINT_X, B_WAYPOINT_Y,LAUNCH_B_HEADING),
+        Action tipTwoSequence = new SequentialAction(
                 new ParallelAction(
                         splineTo(LAUNCH_B_X, LAUNCH_B_Y,
                                 LAUNCH_B_HEADING, 180, 135),
                         intake.rampsDownAction(),
-                        packet -> {
-                            Launcher.LAUNCHER_VELOCITY = 1180;
-                            return false;
-                        }
+                       setLauncherVelocity(1180)
                 ),
                 checkAprilTag(0, sideBReturnTag),
                 autoAim.aimAction(),
@@ -78,11 +89,13 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                 driveTo(RED_FLOWER_A_PICK_X,RED_FLOWER_A_PICK_Y, 270),
                 new ParallelAction(
                         driveTo(RED_FLOWER_A_LINE_X,-44,270),
-                        checkAprilTag(SIDE_A_TAG_TIMEOUT_SECONDS,sideATag)
+                        checkAprilTag(SIDE_A_TAG_TIMEOUT_SECONDS,sideAReturnTag)
                 ));
 
-        Action endOptionalSequence = new SequentialAction(
-                driveTo(LAUNCH_A_TAG_READ_X,LAUNCH_A_TAG_READ_Y,315)
+        Action finalOption = new SequentialAction(
+                driveTo(LAUNCH_A_X,LAUNCH_A_Y,LAUNCH_A_HEADING),
+                autoAim.aimAction(),
+                launcher.launchFourPollenAction()
         );
 
         //===============================
@@ -91,8 +104,9 @@ public class NG_Red_Right_2_Tip extends MainAuto {
 
         return new SequentialAction(
                 opening,
-                ifDetected(sideATag, sideAOptional),
-                sideBSequence,
+                chooseOption(sideATag, option1,tipTwoSequence),
+                ifDetected(sideAReturnTag,finalOption),
+                intake.rampsUpAction(),
                 driveTo(PARK_X, PARK_Y, 90),
                 intake.rampsUpAction(),
                 packet -> {

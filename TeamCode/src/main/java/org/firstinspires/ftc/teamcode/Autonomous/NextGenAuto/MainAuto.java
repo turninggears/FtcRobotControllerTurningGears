@@ -92,21 +92,33 @@ public abstract class MainAuto extends LinearOpMode {
     // GARDEN POSITIONS
     // =====================================
 
-    protected double GARDEN_START_X = 70;
-    protected double GARDEN_START_Y = -50;
+    protected double RED_GARDEN_START_X = 70;
+    protected double RED_GARDEN_START_Y = -50;
 
-    protected double GARDEN_END_X = 68;
-    protected double GARDEN_END_Y = -63.5;
+    protected double BLUE_GARDEN_START_X = 70;
+    protected double BLUE_GARDEN_START_Y = -50;
+
+    protected double RED_GARDEN_END_X = 68;
+    protected double RED_GARDEN_END_Y = -63.5;
+
+    protected double BLUE_GARDEN_END_X = 68;
+    protected double BLUE_GARDEN_END_Y = -63.5;
 
     // =====================================
     // FLOWER A POSITIONS
     // =====================================
 
-    protected double FLOWER_A_LINE_X = 24;
-    protected double FLOWER_A_LINE_Y = -48;
+    protected double RED_FLOWER_A_LINE_X = 24;
+    protected double RED_FLOWER_A_LINE_Y = -48;
 
-    protected double FLOWER_A_PICK_X = 24;
-    protected double FLOWER_A_PICK_Y = -53;
+    protected double RED_FLOWER_A_PICK_X = 24;
+    protected double RED_FLOWER_A_PICK_Y = -53;
+
+    protected double BLUE_FLOWER_A_LINE_X = 24;
+    protected double BLUE_FLOWER_A_LINE_Y = -48;
+
+    protected double BLUE_FLOWER_A_PICK_X = 24;
+    protected double BLUE_FLOWER_A_PICK_Y = -53;
 
     // =====================================
     // SIDE B WAYPOINT
@@ -135,11 +147,17 @@ public abstract class MainAuto extends LinearOpMode {
     // FLOWER B POSITIONS
     // =====================================
 
-    protected double FLOWER_B_LINE_X = -50;
-    protected double FLOWER_B_LINE_Y = -25;
+    protected double RED_FLOWER_B_LINE_X = -50;
+    protected double RED_FLOWER_B_LINE_Y = -25;
 
-    protected double FLOWER_B_PICK_X = -58;
-    protected double FLOWER_B_PICK_Y = -20;
+    protected double RED_FLOWER_B_PICK_X = -58;
+    protected double RED_FLOWER_B_PICK_Y = -20;
+
+    protected double BLUE_FLOWER_B_LINE_X = -50;
+    protected double BLUE_FLOWER_B_LINE_Y = -25;
+
+    protected double BLUE_FLOWER_B_PICK_X = -58;
+    protected double BLUE_FLOWER_B_PICK_Y = -20;
 
     // =====================================
     // PARKING POSITION

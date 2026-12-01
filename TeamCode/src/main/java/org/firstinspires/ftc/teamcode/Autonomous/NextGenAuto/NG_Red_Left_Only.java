@@ -51,16 +51,16 @@ public class NG_Red_Left_Only extends MainAuto {
         Action flowerBSequence = new SequentialAction(
                 driveTo(LAUNCH_C_X, LAUNCH_C_Y, LAUNCH_C_HEADING),
                 new ParallelAction(
-                        driveTo(FLOWER_B_LINE_X, FLOWER_B_LINE_Y, 180),
+                        driveTo(RED_FLOWER_B_LINE_X, RED_FLOWER_B_LINE_Y, 180),
                         intake.rampsDownAction()
                 ),
                 setLauncherVelocity(1175),
-                driveTo(FLOWER_B_PICK_X, FLOWER_B_PICK_Y, 180),
+                driveTo(RED_FLOWER_B_PICK_X, RED_FLOWER_B_PICK_Y, 180),
                 intake.rampsShakeAction(),
                 waitSeconds(FLOWER_B_WAIT_SECONDS),
                 turnTo(190),
                 launcher.launchFourPollenAction(3.0),
-                driveTo(FLOWER_B_LINE_X, FLOWER_B_LINE_Y, 180),
+                driveTo(RED_FLOWER_B_LINE_X, RED_FLOWER_B_LINE_Y, 180),
                 intake.rampsUpAction()
         );
 

@@ -50,7 +50,7 @@ public class NG_Red_Right_Only extends MainAuto {
         // =====================================
 
         Action gardenSequence = new SequentialAction(
-                driveTo(GARDEN_END_X, GARDEN_END_Y, 270),
+                driveTo(RED_GARDEN_END_X, RED_GARDEN_END_Y, 270),
                 waitSeconds(GARDEN_WAIT_SECONDS),
                 driveTo(LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
                 setLauncherVelocity(1190),
@@ -69,12 +69,12 @@ public class NG_Red_Right_Only extends MainAuto {
                 new ParallelAction(
                         intake.rampsDownAction(),
                         //driveTo(FLOWER_A_LINE_X, FLOWER_A_LINE_Y, 270)
-                        splineTo(FLOWER_A_LINE_X,FLOWER_A_LINE_Y,270,180,270)//for testing
+                        splineTo(RED_FLOWER_A_LINE_X,RED_FLOWER_A_LINE_Y,270,180,270)//for testing
                 ),
-                driveTo(FLOWER_A_PICK_X, FLOWER_A_PICK_Y, 270),
+                driveTo(RED_FLOWER_A_PICK_X, RED_FLOWER_A_PICK_Y, 270),
                 intake.rampsShakeAction(),
                 waitSeconds(1),
-                driveTo(FLOWER_A_LINE_X, FLOWER_A_LINE_Y, 270),
+                driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270),
                 setLauncherVelocity(1195),
                 new ParallelAction(
                         driveTo(LAUNCH_A_X, LAUNCH_A_Y, 330),

@@ -33,7 +33,7 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                 waitSeconds(0.5),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
-                driveTo(GARDEN_END_X, GARDEN_END_Y, 270),
+                driveTo(RED_GARDEN_END_X, RED_GARDEN_END_Y, 270),
                 waitSeconds(GARDEN_WAIT_SECONDS),
                 driveTo(LAUNCH_A_TAG_READ_X, LAUNCH_A_TAG_READ_Y, LAUNCH_A_HEADING),
                 checkAprilTag(SIDE_A_TAG_TIMEOUT_SECONDS, sideATag)
@@ -45,11 +45,11 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                 launcher.launchFourPollenAction(),
                 new ParallelAction(
                         intake.rampsDownAction(),
-                        driveTo(FLOWER_A_LINE_X, FLOWER_A_LINE_Y, 270)),
-                driveTo(FLOWER_A_PICK_X, FLOWER_A_PICK_Y, 270),
+                        driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270)),
+                driveTo(RED_FLOWER_A_PICK_X, RED_FLOWER_A_PICK_Y, 270),
                 intake.rampsShakeAction(),
                 waitSeconds(FLOWER_A_WAIT_SECONDS),
-                driveTo(FLOWER_A_LINE_X, FLOWER_A_LINE_Y, 270),
+                driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270),
                 waitSeconds(.5),
                 intake.rampsUpAction()
         );
@@ -68,16 +68,16 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                 checkAprilTag(0, sideBReturnTag),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
-                driveTo(FLOWER_B_PICK_X,FLOWER_B_PICK_Y, 180),
+                driveTo(RED_FLOWER_B_PICK_X,RED_FLOWER_B_PICK_Y, 180),
                 intake.rampsShakeAction(),
                 turnTo(190),
                 //driveTo(drive,LAUNCH_B_X,LAUNCH_B_Y,LAUNCH_B_HEADING),
                 launcher.launchFourPollenAction(2.5),
                 driveTo(B_WAYPOINT_X,B_WAYPOINT_Y,270),
-                driveTo(FLOWER_A_LINE_X,FLOWER_A_LINE_Y,270),
-                driveTo(FLOWER_A_PICK_X,FLOWER_A_PICK_Y, 270),
+                driveTo(RED_FLOWER_A_LINE_X,RED_FLOWER_A_LINE_Y,270),
+                driveTo(RED_FLOWER_A_PICK_X,RED_FLOWER_A_PICK_Y, 270),
                 new ParallelAction(
-                        driveTo(FLOWER_A_LINE_X,-44,270),
+                        driveTo(RED_FLOWER_A_LINE_X,-44,270),
                         checkAprilTag(SIDE_A_TAG_TIMEOUT_SECONDS,sideATag)
                 ));
 

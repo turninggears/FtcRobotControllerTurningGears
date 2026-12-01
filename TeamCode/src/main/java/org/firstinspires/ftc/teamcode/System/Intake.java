@@ -7,10 +7,8 @@ import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.SleepAction;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.sun.tools.javac.tree.DCTree;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
@@ -96,6 +94,9 @@ public class Intake {
 
         rightRamp.setDirection(Servo.Direction.REVERSE);
         leftRamp.setDirection(Servo.Direction.FORWARD);
+
+        rightRamp.scaleRange(0.4, 0.8);
+        leftRamp.scaleRange(0.4, 0.8);
 
         // Default both ramps up
         rampsUp();

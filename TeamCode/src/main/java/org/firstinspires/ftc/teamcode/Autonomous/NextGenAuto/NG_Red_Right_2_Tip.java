@@ -5,10 +5,12 @@ import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+
+import org.firstinspires.ftc.teamcode.System.Launcher;
 import org.firstinspires.ftc.teamcode.System.MatchSettings;
 
 @Config
-@Autonomous(group = "NextGenAuto")
+@Autonomous(name = "Red Right Two Tip", group = "NextGenAuto")
 public class NG_Red_Right_2_Tip extends MainAuto {
 
     //AUTONOMOUS SPECIFIC SETTINGS
@@ -27,18 +29,76 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                 launcher.startPollenLauncherAction(),
                 setLauncherVelocity(1190),
                 intake.startIntakeAction(),
-                driveTo(drive, )
+                driveTo(LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
+                waitSeconds(0.5),
+                autoAim.aimAction(),
+                launcher.launchFourPollenAction(),
+                driveTo(GARDEN_END_X, GARDEN_END_Y, 270),
+                waitSeconds(GARDEN_WAIT_SECONDS),
+                driveTo(LAUNCH_A_TAG_READ_X, LAUNCH_A_TAG_READ_Y, LAUNCH_A_HEADING),
+                checkAprilTag(SIDE_A_TAG_TIMEOUT_SECONDS, sideATag)
         );
         //Add Sequences here
 
+        Action sideAOptional = new SequentialAction(
+                autoAim.aimAction(),
+                launcher.launchFourPollenAction(),
+                new ParallelAction(
+                        intake.rampsDownAction(),
+                        driveTo(FLOWER_A_LINE_X, FLOWER_A_LINE_Y, 270)),
+                driveTo(FLOWER_A_PICK_X, FLOWER_A_PICK_Y, 270),
+                intake.rampsShakeAction(),
+                waitSeconds(FLOWER_A_WAIT_SECONDS),
+                driveTo(FLOWER_A_LINE_X, FLOWER_A_LINE_Y, 270),
+                waitSeconds(.5),
+                intake.rampsUpAction()
+        );
+
+        Action sideBSequence = new SequentialAction(
+                //driveTo(drive, B_WAYPOINT_X, B_WAYPOINT_Y,LAUNCH_B_HEADING),
+                new ParallelAction(
+                        splineTo(LAUNCH_B_X, LAUNCH_B_Y,
+                                LAUNCH_B_HEADING, 180, 135),
+                        intake.rampsDownAction(),
+                        packet -> {
+                            Launcher.LAUNCHER_VELOCITY = 1180;
+                            return false;
+                        }
+                ),
+                checkAprilTag(0, sideBReturnTag),
+                autoAim.aimAction(),
+                launcher.launchFourPollenAction(),
+                driveTo(FLOWER_B_PICK_X,FLOWER_B_PICK_Y, 180),
+                intake.rampsShakeAction(),
+                turnTo(190),
+                //driveTo(drive,LAUNCH_B_X,LAUNCH_B_Y,LAUNCH_B_HEADING),
+                launcher.launchFourPollenAction(2.5),
+                driveTo(B_WAYPOINT_X,B_WAYPOINT_Y,270),
+                driveTo(FLOWER_A_LINE_X,FLOWER_A_LINE_Y,270),
+                driveTo(FLOWER_A_PICK_X,FLOWER_A_PICK_Y, 270),
+                new ParallelAction(
+                        driveTo(FLOWER_A_LINE_X,-44,270),
+                        checkAprilTag(SIDE_A_TAG_TIMEOUT_SECONDS,sideATag)
+                ));
+
+        Action endOptionalSequence = new SequentialAction(
+                driveTo(LAUNCH_A_TAG_READ_X,LAUNCH_A_TAG_READ_Y,315)
+        );
 
         //===============================
         //AUTONOMOUS EXECUTION ORDER
         //===============================
 
         return new SequentialAction(
-                opening
-
+                opening,
+                ifDetected(sideATag, sideAOptional),
+                sideBSequence,
+                driveTo(PARK_X, PARK_Y, 90),
+                intake.rampsUpAction(),
+                packet -> {
+                    stopMechanisms();
+                    return false;
+                }
         );
     }
 }

@@ -14,7 +14,7 @@ import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
-import org.firstinspires.ftc.teamcode.MecanumDriveBiobuzz;
+import org.firstinspires.ftc.teamcode.RoadRunner.MecanumDriveBiobuzz;
 import org.firstinspires.ftc.teamcode.System.AutoAim;
 import org.firstinspires.ftc.teamcode.System.Intake;
 import org.firstinspires.ftc.teamcode.System.Launcher;
@@ -314,7 +314,8 @@ public class Two_Tip_Test_Red extends LinearOpMode {
                 launcher.startPollenLauncherAction(),
                 intake.startIntakeAction(),
                 driveTo(drive, LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
-                waitSeconds(1),
+                waitSeconds(0.5),
+                autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
                 driveTo(drive, GARDEN_END_X, GARDEN_END_Y, 270
                 ),

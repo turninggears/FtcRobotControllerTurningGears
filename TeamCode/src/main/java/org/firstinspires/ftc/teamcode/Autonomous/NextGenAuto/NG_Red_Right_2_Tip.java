@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.System.Launcher;
 import org.firstinspires.ftc.teamcode.System.MatchSettings;
 
 @Config
-@Autonomous(name = "Red Right Two Tip", group = "NextGenAuto")
+@Autonomous(group = "NextGenAuto")
 public class NG_Red_Right_2_Tip extends MainAuto {
 
     //AUTONOMOUS SPECIFIC SETTINGS

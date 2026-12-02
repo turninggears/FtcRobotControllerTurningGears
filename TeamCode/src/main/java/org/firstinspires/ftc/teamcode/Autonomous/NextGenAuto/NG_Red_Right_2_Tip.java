@@ -20,6 +20,9 @@ public class NG_Red_Right_2_Tip extends MainAuto {
         alliance = MatchSettings.Alliance.RED;
         startRight();
         parkRight();
+
+        AUTO_VELOCITY_ENABLED = true;
+        CONTINUOUS_AUTO_VELOCITY = false;
     }
 
 
@@ -30,6 +33,7 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                 setLauncherVelocity(1190),
                 intake.startIntakeAction(),
                 driveTo(LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
+                adjustLauncherVelocity(),
                 waitSeconds(0.5),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
@@ -41,6 +45,7 @@ public class NG_Red_Right_2_Tip extends MainAuto {
         //Add Sequences here
 
         Action option1 = new SequentialAction(
+                adjustLauncherVelocity(),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
                 new ParallelAction(
@@ -56,8 +61,8 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                 new ParallelAction(
                         splineTo(LAUNCH_B_X, LAUNCH_B_Y,
                                 LAUNCH_B_HEADING, 175, 135),
-                        intake.rampsDownAction(),
-                   setLauncherVelocity(1180)
+                        intake.rampsDownAction()//,
+                   //setLauncherVelocity(1180)
                 ),
                 checkAprilTag(0, sideBReturnTag),
                 autoAim.aimAction(),
@@ -76,6 +81,7 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                         intake.rampsDownAction(),
                        setLauncherVelocity(1180)
                 ),
+                adjustLauncherVelocity(),
                 checkAprilTag(0, sideBReturnTag),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(),

@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.System.MatchSettings;
 import org.firstinspires.ftc.teamcode.System.Vision;
 import org.firstinspires.ftc.teamcode.System.Lights;
 import org.firstinspires.ftc.teamcode.System.AutoAim;
+import org.firstinspires.ftc.teamcode.System.AutoVelocity;
 
 @Config
 public abstract class MainAuto extends LinearOpMode {
@@ -34,6 +35,7 @@ public abstract class MainAuto extends LinearOpMode {
     protected Lights lights;
     protected AutoAim autoAim;
     protected MatchSettings.Alliance alliance;
+    protected AutoVelocity autoVelocity;
 
     // =====================================
     // SHARED TIMING SETTINGS
@@ -58,6 +60,9 @@ public abstract class MainAuto extends LinearOpMode {
     public static boolean LIGHTS_ENABLED = true;
 
     public static boolean EMERGENCY_PARK_ENABLED = true;
+
+    protected boolean AUTO_VELOCITY_ENABLED = false;
+    protected boolean CONTINUOUS_AUTO_VELOCITY = false;
 
     // =====================================
     // DEFAULT STARTING POSITION
@@ -272,6 +277,8 @@ public abstract class MainAuto extends LinearOpMode {
         vision = new Vision(hardwareMap);
 
         autoAim = new AutoAim(drive, vision);
+        autoVelocity = new AutoVelocity(vision);
+        autoVelocity.setBaseVelocity(AutoVelocity.DEFAULT_VELOCITY);
 
         if (LIGHTS_ENABLED) {
 
@@ -283,20 +290,21 @@ public abstract class MainAuto extends LinearOpMode {
     }
 
     // =====================================
-    // CONTINUOUS SYSTEM UPDATES
-    // =====================================
+// CONTINUOUS SYSTEM UPDATES
+// =====================================
 
     private void updateSystems() {
+
+        if (AUTO_VELOCITY_ENABLED && CONTINUOUS_AUTO_VELOCITY) {
+            autoVelocity.update();
+        }
 
         launcher.updatePollenLauncher();
 
         if (LIGHTS_ENABLED && lights != null) {
-
             lights.updateAimLight(vision);
-
         }
     }
-
     // =====================================
     // STRAIGHT LINE MOVEMENT
     // =====================================
@@ -544,28 +552,33 @@ public abstract class MainAuto extends LinearOpMode {
 
     protected Action noAction = packet -> false;
 
-    // =====================================
-    // SET LAUNCHER VELOCITY
-    // =====================================
+// =====================================
+// SET LAUNCHER VELOCITY
+// =====================================
 
     protected Action setLauncherVelocity(double velocity) {
+        return autoVelocity.setBaseVelocityAction(velocity);
+    }
 
+// =====================================
+// AUTOMATIC LAUNCHER VELOCITY
+// =====================================
+
+    protected Action adjustLauncherVelocity() {
         return packet -> {
-
-            Launcher.LAUNCHER_VELOCITY = velocity;
-
+            if (AUTO_VELOCITY_ENABLED) {
+                autoVelocity.update();
+            }
             return false;
         };
     }
 
-    // =====================================
-    // AUTO AIM
-    // =====================================
+// =====================================
+// AUTO AIM
+// =====================================
 
     protected Action aimAtTarget() {
-
         return autoAim.aimAction();
-
     }
 
     // =====================================

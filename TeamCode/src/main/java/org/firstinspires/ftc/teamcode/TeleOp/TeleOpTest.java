@@ -159,6 +159,12 @@ public class TeleOpTest extends OpMode {
 
         lights = new Lights(hardwareMap);
 
+        //Set Initial Alliance Indicator Lights
+
+        lights.lightOff(0);
+        lights.setColor(MatchSettings.getAlliance(),1);
+        lights.setColor(MatchSettings.getAlliance(),2);
+
        //Initial Launcher Velocity
 
         autoVelocity.setBaseVelocity(AutoVelocity.DEFAULT_VELOCITY);
@@ -197,6 +203,11 @@ public class TeleOpTest extends OpMode {
                     MatchSettings.Alliance.BLUE
             );
         }
+
+        // Update alliance indicator lights
+        lights.setColor(MatchSettings.getAlliance(), 1);
+        lights.setColor(MatchSettings.getAlliance(), 2);
+
 
         telemetry.addLine("");
         telemetry.addLine("===== ALLIANCE SELECTION =====");
@@ -761,7 +772,7 @@ public class TeleOpTest extends OpMode {
 
         if (intake != null) {
             intake.stop();
-            intake.startDeflector();
+            intake.stopDeflector();
         }
 
         if (vision != null) {

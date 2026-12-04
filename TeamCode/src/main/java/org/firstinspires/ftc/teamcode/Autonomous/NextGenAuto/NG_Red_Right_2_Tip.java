@@ -75,16 +75,16 @@ public class NG_Red_Right_2_Tip extends MainAuto {
         ));
 
         Action tipTwoSequence = new SequentialAction(
-                new ParallelAction(
-                        splineTo(LAUNCH_B_X, LAUNCH_B_Y,
-                                LAUNCH_B_HEADING, 180, 135),
-                        intake.rampsDownAction(),
-                       setLauncherVelocity(1180)
-                ),
+                splineTo(LAUNCH_B_X, LAUNCH_B_Y, LAUNCH_B_HEADING, 180, 135),
+                intake.rampsDownAction(),
+               // setLauncherVelocity(1180),
                 adjustLauncherVelocity(),
                 checkAprilTag(0, sideBReturnTag),
                 autoAim.aimAction(),
-                launcher.launchFourPollenAction(),
+                new ParallelAction(
+                        launcher.launchFourPollenAction(),
+                        intake.rampsDownAction()
+                ),
                 driveTo(RED_FLOWER_B_PICK_X,RED_FLOWER_B_PICK_Y, 180),
                 intake.rampsShakeAction(),
                 turnTo(190),

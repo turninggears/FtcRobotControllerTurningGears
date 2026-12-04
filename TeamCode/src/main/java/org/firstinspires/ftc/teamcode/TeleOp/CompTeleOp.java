@@ -236,21 +236,12 @@ public class CompTeleOp extends OpMode {
         // ====================================
 
         if (firstLoop) {
-
             intakeEnabled = true;
-
-            previousIntakeToggleTrigger =
-                    gamepad2.left_trigger > 0.5;
-
+            previousIntakeToggleTrigger = gamepad2.left_trigger > 0.5;
             // Start both intake motors forward
             intake.start();
-
-            // Start intake deflector
-            intake.startDeflector();
-
             // Start pollen launcher
             launcher.startPollenLauncher();
-
             firstLoop = false;
         }
 
@@ -523,28 +514,17 @@ public class CompTeleOp extends OpMode {
 
 // L1 - Reverse FRONT motor while held
         else if (gamepad2.left_bumper) {
-
             // Main intake forward
             intake.start();
-
             // Front intake reverse
             intake.reverseFrontIntake();
 
         }
 
 // Normal intake - BOTH motors forward
-        else {
-
-            intake.start();
-
+        else {intake.start();
         }
 
-        //Deflector Button Control
-        if (gamepad2.right_trigger > 0.5) {
-            intake.reverseDeflector();
-        } else {
-            intake.startDeflector();
-        }
         /* ========================================
      Update Color Sensor data
     ======================================== */

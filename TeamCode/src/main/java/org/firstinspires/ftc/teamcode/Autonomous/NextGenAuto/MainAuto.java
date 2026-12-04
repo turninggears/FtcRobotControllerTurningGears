@@ -603,21 +603,14 @@ public abstract class MainAuto extends LinearOpMode {
     // =====================================
 
     protected void stopMechanisms() {
-
         try {
-
             if (launcher != null) {
-
                 launcher.stopPollenLauncher();
-
             }
-
         } finally {
-
             if (intake != null) {
-
                 intake.stop();
-
+                intake.stopDeflector();
             }
         }
     }
@@ -705,25 +698,19 @@ public abstract class MainAuto extends LinearOpMode {
                     parkingStarted = true;
 
                     stopDrive();
+                    intake.stopDeflector();
 
                     emergencyPark = buildEmergencyPark();
                 }
-
-                if (parkingStarted) {
-
-                    return emergencyPark.run(packet);
-
+                if (parkingStarted) {return emergencyPark.run(packet);
                 }
 
                 boolean running =
                         normalSequence.run(packet);
 
                 if (!running) {
-
                     stopDrive();
-
                 }
-
                 return running;
             }
         };

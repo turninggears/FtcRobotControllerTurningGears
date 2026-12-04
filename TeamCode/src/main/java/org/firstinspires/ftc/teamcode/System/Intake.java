@@ -55,21 +55,14 @@ public class Intake {
                 DcMotor.ZeroPowerBehavior.BRAKE);
 
         //Deflector Motor
-        deflectorMotor = hardwareMap.get(
-                DcMotorEx.class, "Deflector Motor"
-        );
+        deflectorMotor = hardwareMap.get(DcMotorEx.class, "Deflector Motor");
 
-        deflectorMotor.setDirection(
-                DcMotorEx.Direction.REVERSE
-        );
+        deflectorMotor.setDirection(DcMotorEx.Direction.REVERSE);
 
-        deflectorMotor.setZeroPowerBehavior(
-                DcMotorEx.ZeroPowerBehavior.BRAKE
-        );
+        deflectorMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
-        deflectorMotor.setMode(
-                DcMotor.RunMode.RUN_WITHOUT_ENCODER
-        );
+        deflectorMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        deflectorMotor.setPower(0);
 
 
 
@@ -313,48 +306,46 @@ public class Intake {
     public void rampsUp() {
         rightRamp.setPosition(RAMP_UP);
         leftRamp.setPosition(RAMP_UP);
+        stopDeflector();
     }
 
     public void rampsDown() {
         rightRamp.setPosition(RAMP_DOWN);
         leftRamp.setPosition(RAMP_DOWN);
+        startDeflector();
     }
 
     public Action rampsShakeAction() {
         return new SequentialAction(
+                startDeflectorAction(),
                 packet -> {
                     rightRamp.setPosition(RAMP_SHAKE);
                     leftRamp.setPosition(RAMP_SHAKE);
                     return false;
                 },
                 new SleepAction(0.05),
-
                 packet -> {
                     rampsDown();
                     return false;
                 },
                 new SleepAction(0.05),
-
                 packet -> {
                     rightRamp.setPosition(RAMP_SHAKE);
                     leftRamp.setPosition(RAMP_SHAKE);
                     return false;
                 },
                 new SleepAction(0.05),
-
                 packet -> {
                     rampsDown();
                     return false;
                 },
                 new SleepAction(0.05),
-
                 packet -> {
                     rightRamp.setPosition(RAMP_SHAKE);
                     leftRamp.setPosition(RAMP_SHAKE);
                     return false;
                 },
                 new SleepAction(0.05),
-
                 packet -> {
                     rampsDown();
                     return false;

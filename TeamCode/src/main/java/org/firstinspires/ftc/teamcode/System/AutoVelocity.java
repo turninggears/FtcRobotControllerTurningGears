@@ -11,8 +11,11 @@ public class AutoVelocity {
     // =====================================
 
     public static boolean AUTO_VELOCITY_ENABLED = true;
+    public static boolean AUTO_IDLE_ENABLED;
 
     public static double DEFAULT_VELOCITY = 1180.0;
+    public static double LAUNCHER_IDLE_VELOCITY = 700;
+    public static double AUTO_IDLE_DELAY_SECONDS = .35;
     public static double VELOCITY_OFFSET_STEP = 10.0;
 
     // Distance calibration points in inches
@@ -36,6 +39,8 @@ public class AutoVelocity {
     private double baseTargetVelocity = DEFAULT_VELOCITY;
     private double velocityOffset = 0.0;
     private Double targetDistance = null;
+    private boolean launcherIdling = false;
+    private long tagLostTimeNanos = -1;
 
     // =====================================
     // INITIALIZATION
@@ -48,25 +53,46 @@ public class AutoVelocity {
     // =====================================
     // UPDATE AUTOMATIC VELOCITY
     // =====================================
-
     public void update() {
         targetDistance = null;
 
-        if (vision.isCameraStreaming()) {
+        if (vision.isCameraStreaming() && vision.isAllianceClusterVisible()) {
             targetDistance = vision.getLauncherDistance();
         }
 
-        if (AUTO_VELOCITY_ENABLED
-                && targetDistance != null
+        boolean validTarget = targetDistance != null
                 && Double.isFinite(targetDistance)
-                && targetDistance > 0.0) {
+                && targetDistance > 0.0;
 
-            baseTargetVelocity = calculateVelocityForDistance(targetDistance);
+        if (AUTO_VELOCITY_ENABLED) {
+
+            if (validTarget) {
+                baseTargetVelocity = calculateVelocityForDistance(targetDistance);
+                launcherIdling = false;
+                tagLostTimeNanos = -1;
+
+            } else if (AUTO_IDLE_ENABLED) {
+
+                if (tagLostTimeNanos == -1) {
+                    tagLostTimeNanos = System.nanoTime();
+                }
+
+                double tagLostSeconds = (System.nanoTime() - tagLostTimeNanos) / 1e9;
+
+                launcherIdling = tagLostSeconds >= AUTO_IDLE_DELAY_SECONDS;
+
+            } else {
+                launcherIdling = false;
+                tagLostTimeNanos = -1;
+            }
+
+        } else {
+            launcherIdling = false;
+            tagLostTimeNanos = -1;
         }
 
         applyVelocity();
     }
-
     // =====================================
     // DISTANCE-BASED VELOCITY CALCULATION
     // =====================================
@@ -142,12 +168,18 @@ public class AutoVelocity {
 
     public void setBaseVelocity(double velocity) {
         baseTargetVelocity = velocity;
+        launcherIdling = false;
+        tagLostTimeNanos = -1;
         applyVelocity();
     }
-
     // =====================================
     // GET CURRENT VALUES
     // =====================================
+
+
+    public boolean isLauncherIdling() {
+        return launcherIdling && AUTO_VELOCITY_ENABLED && AUTO_IDLE_ENABLED;
+    }
 
     public Double getTargetDistance() {
         return targetDistance;
@@ -162,9 +194,12 @@ public class AutoVelocity {
     }
 
     public double getFinalTargetVelocity() {
+        if (launcherIdling && AUTO_VELOCITY_ENABLED && AUTO_IDLE_ENABLED) {
+            return Math.max(0.0, LAUNCHER_IDLE_VELOCITY);
+        }
+
         return Math.max(0.0, baseTargetVelocity + velocityOffset);
     }
-
     // =====================================
     // AUTONOMOUS ACTIONS
     // =====================================

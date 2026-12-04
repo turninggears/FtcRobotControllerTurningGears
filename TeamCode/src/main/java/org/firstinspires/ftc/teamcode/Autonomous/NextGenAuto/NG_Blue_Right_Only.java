@@ -10,7 +10,7 @@ import org.firstinspires.ftc.teamcode.System.MatchSettings;
 
 @Config
 @Autonomous(group = "NextGenAuto")
-public class NG_Red_Right_Only extends MainAuto {
+public class NG_Blue_Right_Only extends MainAuto {
 
     // =====================================
     // AUTONOMOUS SPECIFIC SETTINGS
@@ -19,7 +19,7 @@ public class NG_Red_Right_Only extends MainAuto {
     @Override
     protected void configureAuto() {
 
-        alliance = MatchSettings.Alliance.RED;
+        alliance = MatchSettings.Alliance.BLUE;
         startRight();
         parkRight();
     }
@@ -50,7 +50,7 @@ public class NG_Red_Right_Only extends MainAuto {
         // =====================================
 
         Action gardenSequence = new SequentialAction(
-                driveTo(RED_GARDEN_END_X, RED_GARDEN_END_Y, 270),
+                driveTo(BLUE_GARDEN_END_X, BLUE_GARDEN_END_Y, 270),
                 waitSeconds(GARDEN_WAIT_SECONDS),
                 driveTo(LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
                 setLauncherVelocity(1190),
@@ -69,12 +69,12 @@ public class NG_Red_Right_Only extends MainAuto {
                 new ParallelAction(
                         intake.rampsDownAction(),
                         //driveTo(FLOWER_A_LINE_X, FLOWER_A_LINE_Y, 270)
-                        splineTo(RED_FLOWER_A_LINE_X,RED_FLOWER_A_LINE_Y,270,180,270)//for testing
+                        splineTo(BLUE_FLOWER_A_LINE_X,BLUE_FLOWER_A_LINE_Y,270,180,270)//for testing
                 ),
-                driveTo(RED_FLOWER_A_PICK_X, RED_FLOWER_A_PICK_Y, 270),
+                driveTo(BLUE_FLOWER_A_PICK_X, BLUE_FLOWER_A_PICK_Y, 270),
                 intake.rampsShakeAction(),
                 waitSeconds(1),
-                driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270),
+                driveTo(BLUE_FLOWER_A_LINE_X, BLUE_FLOWER_A_LINE_Y, 270),
                 setLauncherVelocity(1195),
                 new ParallelAction(
                         driveTo(LAUNCH_A_X, LAUNCH_A_Y, 330),

@@ -6,18 +6,17 @@ import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 
-import org.firstinspires.ftc.teamcode.System.Launcher;
 import org.firstinspires.ftc.teamcode.System.MatchSettings;
 
 @Config
 @Autonomous(group = "NextGenAuto")
-public class NG_Red_Right_2_Tip extends MainAuto {
+public class NG_Blue_Right_2_Tip extends MainAuto {
 
     //AUTONOMOUS SPECIFIC SETTINGS
 
     @Override
     protected void configureAuto() {
-        alliance = MatchSettings.Alliance.RED;
+        alliance = MatchSettings.Alliance.BLUE;
         startRight();
         parkRight();
 
@@ -37,7 +36,7 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                 waitSeconds(0.5),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
-                driveTo(RED_GARDEN_END_X, RED_GARDEN_END_Y, 270),
+                driveTo(BLUE_GARDEN_END_X, BLUE_GARDEN_END_Y, 270),
                 waitSeconds(GARDEN_WAIT_SECONDS),
                 driveTo(LAUNCH_A_TAG_READ_X, LAUNCH_A_TAG_READ_Y, LAUNCH_A_HEADING),
                 checkAprilTag(SIDE_A_TAG_TIMEOUT_SECONDS, sideATag)
@@ -50,12 +49,12 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                 launcher.launchFourPollenAction(),
                 new ParallelAction(
                         intake.rampsDownAction(),
-                        //driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270)),
-                        splineTo(RED_FLOWER_A_LINE_X,RED_FLOWER_A_LINE_Y,270,195,250),
-                driveTo(RED_FLOWER_A_PICK_X, RED_FLOWER_A_PICK_Y, 270),
+                        //driveTo(BLUE_FLOWER_A_LINE_X, BLUE_FLOWER_A_LINE_Y, 270)),
+                        splineTo(BLUE_FLOWER_A_LINE_X,BLUE_FLOWER_A_LINE_Y,270,195,250),
+                driveTo(BLUE_FLOWER_A_PICK_X, BLUE_FLOWER_A_PICK_Y, 270),
                 intake.rampsShakeAction(),
                 waitSeconds(FLOWER_A_WAIT_SECONDS),
-                driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270),
+                driveTo(BLUE_FLOWER_A_LINE_X, BLUE_FLOWER_A_LINE_Y, 270),
                 waitSeconds(.5),
                 intake.rampsUpAction(),
                 new ParallelAction(
@@ -67,7 +66,7 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                 checkAprilTag(0, sideBReturnTag),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
-                driveTo(RED_FLOWER_B_PICK_X,RED_FLOWER_B_PICK_Y, 180),
+                driveTo(BLUE_FLOWER_B_PICK_X,BLUE_FLOWER_B_PICK_Y, 180),
                 intake.rampsShakeAction(),
                //turnTo(190),
                 autoAim.aimAction(),
@@ -85,16 +84,16 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                 checkAprilTag(0, sideBReturnTag),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
-                driveTo(RED_FLOWER_B_PICK_X,RED_FLOWER_B_PICK_Y, 180),
+                driveTo(BLUE_FLOWER_B_PICK_X,BLUE_FLOWER_B_PICK_Y, 180),
                 intake.rampsShakeAction(),
                 turnTo(190),
                 //driveTo(drive,LAUNCH_B_X,LAUNCH_B_Y,LAUNCH_B_HEADING),
                 launcher.launchFourPollenAction(2.5),
                 driveTo(B_WAYPOINT_X,B_WAYPOINT_Y,270),
-                driveTo(RED_FLOWER_A_LINE_X,RED_FLOWER_A_LINE_Y,270),
-                driveTo(RED_FLOWER_A_PICK_X,RED_FLOWER_A_PICK_Y, 270),
+                driveTo(BLUE_FLOWER_A_LINE_X,BLUE_FLOWER_A_LINE_Y,270),
+                driveTo(BLUE_FLOWER_A_PICK_X,BLUE_FLOWER_A_PICK_Y, 270),
                 new ParallelAction(
-                        driveTo(RED_FLOWER_A_LINE_X,-44,270),
+                        driveTo(BLUE_FLOWER_A_LINE_X,-44,270),
                         checkAprilTag(SIDE_A_TAG_TIMEOUT_SECONDS,sideAReturnTag)
                 ));
 

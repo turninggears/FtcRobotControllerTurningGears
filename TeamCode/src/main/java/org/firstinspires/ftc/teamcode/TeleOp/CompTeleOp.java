@@ -26,10 +26,11 @@ import org.firstinspires.ftc.teamcode.System.Launcher;
 import org.firstinspires.ftc.teamcode.System.Lights;
 import org.firstinspires.ftc.teamcode.System.MatchSettings;
 import org.firstinspires.ftc.teamcode.System.Vision;
+import org.firstinspires.ftc.teamcode.System.AutoVelocity;
 
 @SuppressLint("DefaultLocale")
 @Config
-@TeleOp(name = "CompTeleOp", group = "Test")
+@TeleOp(group = "Test")
 public class CompTeleOp extends OpMode {
 
     // ========================================
@@ -48,24 +49,6 @@ public class CompTeleOp extends OpMode {
 
     public static boolean AUTO_AIM_ENABLED = true;
 
-    // ========================================
-    // DASHBOARD - DISTANCE VELOCITY SETTINGS
-    // ========================================
-
-    public static boolean AUTO_VELOCITY_ENABLED = true;
-
-    // Distance calibration points, inches.
-    public static double DISTANCE_1 = 38;
-    public static double DISTANCE_2 = 48.0;
-    public static double DISTANCE_3 = 55.0;
-    public static double DISTANCE_4 = 60.0;
-
-    // Launcher Velocity Presets
-    public static double VELOCITY_1 = 1175.0;
-    public static double VELOCITY_2 = 1180.0;
-    public static double VELOCITY_3 = 1210.0;
-    public static double VELOCITY_4 = 1230.0;
-
     public static double BALL_ALPHA_THRESHOLD = 0.600;
 
 
@@ -77,6 +60,8 @@ public class CompTeleOp extends OpMode {
     private Launcher launcher;
     private Intake intake;
     private Vision vision;
+
+    private AutoVelocity autoVelocity;
 
     private ColorSensors normalizedColorSensors;
 
@@ -125,19 +110,6 @@ public class CompTeleOp extends OpMode {
 
 
     // ========================================
-    // LAUNCHER VELOCITY VARIABLES
-    // ========================================
-
-    // Last calculated velocity, initialized to 1180.
-    private double baseTargetVelocity = 1180.0;
-
-    // Driver adjustment applied to every calculation.
-    private double velocityOffset = 0.0;
-
-    // Adjustable through FTC Dashboard.
-    public static double VELOCITY_OFFSET_STEP = 10.0;
-
-    // ========================================
     // AIMING VARIABLES
     // ========================================
 
@@ -145,7 +117,6 @@ public class CompTeleOp extends OpMode {
     private boolean aimingActive = false;
 
     private Double aimCorrection = null;
-    private Double targetDistance = null;
 
     private String aimStatus = "MANUAL";
 
@@ -182,19 +153,22 @@ public class CompTeleOp extends OpMode {
         intake.rampsUp();
 
         vision = new Vision(hardwareMap);
+        autoVelocity = new AutoVelocity(vision);
 
         normalizedColorSensors = new ColorSensors(hardwareMap, BALL_ALPHA_THRESHOLD);
 
         lights = new Lights(hardwareMap);
 
+        //Set Initial Alliance Indicator Lights
+
+        lights.lightOff(0);
+        lights.setColor(MatchSettings.getAlliance(),1);
+        lights.setColor(MatchSettings.getAlliance(),2);
+
        //Initial Launcher Velocity
 
-        baseTargetVelocity = 1180.0;
-        velocityOffset= 0.0;
-
-        //Set Initial taget to 1180 ticks/sec
-        // Set initial target to 1180 ticks/sec
-        Launcher.LAUNCHER_VELOCITY = baseTargetVelocity;
+        autoVelocity.setBaseVelocity(AutoVelocity.DEFAULT_VELOCITY);
+        autoVelocity.resetOffset();
 
         firstLoop = true;
 
@@ -229,6 +203,11 @@ public class CompTeleOp extends OpMode {
                     MatchSettings.Alliance.BLUE
             );
         }
+
+        // Update alliance indicator lights
+        lights.setColor(MatchSettings.getAlliance(), 1);
+        lights.setColor(MatchSettings.getAlliance(), 2);
+
 
         telemetry.addLine("");
         telemetry.addLine("===== ALLIANCE SELECTION =====");
@@ -488,25 +467,19 @@ public class CompTeleOp extends OpMode {
 
             launcher.stopPollenLauncher();
         }
-
-        // D-Pad Up - Increase velocity offset by 10
         else if (gamepad2.dpadUpWasPressed()) {
-
-            velocityOffset += VELOCITY_OFFSET_STEP;
+            autoVelocity.increaseOffset();
         }
 
-// D-Pad Down - Decrease velocity offset by 10
         else if (gamepad2.dpadDownWasPressed()) {
-
-            velocityOffset -= VELOCITY_OFFSET_STEP;
+            autoVelocity.decreaseOffset();
         }
 
-        // ====================================
-        // UPDATE LAUNCHER TARGET VELOCITY
-        // ====================================
+// ====================================
+// UPDATE LAUNCHER TARGET VELOCITY
+// ====================================
 
-        updateLauncherVelocity();
-
+        autoVelocity.update();
         launcher.updatePollenLauncher();
 
 // ====================================
@@ -644,44 +617,19 @@ public class CompTeleOp extends OpMode {
         return normalizedColorSensors.getColor(hue);
     }
 
-    // ========================================
+// ========================================
 // UPDATE APRILTAG DATA
 // ========================================
 
     private void updateVisionData() {
 
         aimCorrection = null;
-        targetDistance = null;
 
         if (!vision.isCameraStreaming()) {
             return;
         }
 
-        // Get aiming correction from the
-        // currently selected alliance cluster.
-        aimCorrection =
-                vision.getAllianceAimCorrection();
-
-        // Get distance from pollen release
-        // point to detected alliance cluster.
-        targetDistance =
-                vision.getLauncherDistance();
-
-        // Update target velocity whenever
-        // a valid alliance tag is detected.
-        if (AUTO_VELOCITY_ENABLED
-                && targetDistance != null
-                && Double.isFinite(targetDistance)
-                && targetDistance > 0.0) {
-
-            baseTargetVelocity =
-                    calculateVelocityForDistance(
-                            targetDistance
-                    );
-        }
-
-        // No valid tag:
-        // Keep the previously calculated velocity.
+        aimCorrection = vision.getAllianceAimCorrection();
     }
 
 // ========================================
@@ -725,97 +673,6 @@ public class CompTeleOp extends OpMode {
     }
 
     // ========================================
-    // DISTANCE-BASED VELOCITY
-    // ========================================
-
-    private double calculateVelocityForDistance(
-            double distance) {
-
-        // Distance points must remain ordered:
-        // DISTANCE_1 < DISTANCE_2
-        // DISTANCE_2 < DISTANCE_3
-        // DISTANCE_3 < DISTANCE_4
-
-        if (distance <= DISTANCE_1) {
-            return VELOCITY_1;
-        }
-
-        if (distance <= DISTANCE_2) {
-
-            return interpolate(
-                    distance,
-                    DISTANCE_1,
-                    DISTANCE_2,
-                    VELOCITY_1,
-                    VELOCITY_2
-            );
-        }
-
-        if (distance <= DISTANCE_3) {
-
-            return interpolate(
-                    distance,
-                    DISTANCE_2,
-                    DISTANCE_3,
-                    VELOCITY_2,
-                    VELOCITY_3
-            );
-        }
-
-        if (distance <= DISTANCE_4) {
-
-            return interpolate(
-                    distance,
-                    DISTANCE_3,
-                    DISTANCE_4,
-                    VELOCITY_3,
-                    VELOCITY_4
-            );
-        }
-
-        return VELOCITY_4;
-    }
-
-    private double interpolate(
-            double distance,
-            double startDistance,
-            double endDistance,
-            double startVelocity,
-            double endVelocity) {
-
-        if (endDistance <= startDistance) {
-            return startVelocity;
-        }
-
-        double fraction =
-                (distance - startDistance)
-                        / (endDistance - startDistance);
-
-        return startVelocity
-                + fraction
-                * (endVelocity - startVelocity);
-    }
-
-    // ========================================
-    // APPLY LAUNCHER VELOCITY
-    // ========================================
-    private void updateLauncherVelocity() {
-
-        // Calculate the final velocity using
-        // the last AprilTag calculation plus
-        // the driver's offset.
-
-        double finalTargetVelocity =
-                Math.max(
-                        0.0,
-                        baseTargetVelocity + velocityOffset
-                );
-
-        // Send final velocity to launcher.
-        Launcher.LAUNCHER_VELOCITY = finalTargetVelocity;
-    }
-
-    // ========================================
     // TELEMETRY
     // ========================================
 
@@ -829,16 +686,7 @@ public class CompTeleOp extends OpMode {
                 MatchSettings.getAlliance()
         );
 
-        /*telemetry.addData(
-                "Camera",
-                vision.isCameraStreaming()
-                        ? "Streaming"
-                        : "Not Streaming"
-        );
-
-         */
-
-        telemetry.addData(
+          telemetry.addData(
                 "Detected Cluster",
                 vision.getAllianceClusterName()
         );
@@ -873,31 +721,15 @@ public class CompTeleOp extends OpMode {
             );
         }
 
-        if (targetDistance != null) {
-            telemetry.addData(
-                    "Target Distance (in)",
-                    targetDistance
-            );
+        if (autoVelocity.getTargetDistance() != null) {
+            telemetry.addData("Target Distance (in)", autoVelocity.getTargetDistance());
         }
 
         telemetry.addLine("");
         telemetry.addLine("===== LAUNCHER =====");
 
 
-        /*telemetry.addData(
-                "Base Target Velocity",
-                baseTargetVelocity
-        );
-
-         */
-
-        telemetry.addData(
-                "Velocity Offset",
-                "%+.0f",
-                velocityOffset
-        );
-
-        telemetry.addData(
+       telemetry.addData(
                 "Final Target Velocity",
                 launcher.getPollenLauncherTargetVelocity()
         );
@@ -907,34 +739,12 @@ public class CompTeleOp extends OpMode {
                 launcher.getPollenLauncherVelocity()
         );
 
-       /* telemetry.addLine("");
-        telemetry.addLine("===== DRIVING =====");
-
-        telemetry.addData(
-                "Drive Mode",
-                fieldCentric
-                        ? "Field Centric"
-                        : "Robot Centric"
-        );
-
-        */
-
         telemetry.addData(
                 "Robot Heading (deg)",
                 Math.toDegrees(
                         drive.localizer.getPose().heading.toDouble()
                 )
         );
-
-      /*  telemetry.addLine("");
-        telemetry.addLine("GAMEPAD 1:");
-        telemetry.addLine("Cross = Hold Auto Aim");
-        telemetry.addLine("Triangle = Field/Robot Centric");
-        telemetry.addLine("Square = Reset Heading");
-        telemetry.addLine("R1 = 50% Speed");
-        telemetry.addLine("L1 = Hold Ramps Down");
-
-       */
 
         telemetry.update();
     }
@@ -962,7 +772,7 @@ public class CompTeleOp extends OpMode {
 
         if (intake != null) {
             intake.stop();
-            intake.startDeflector();
+            intake.stopDeflector();
         }
 
         if (vision != null) {

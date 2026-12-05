@@ -34,12 +34,13 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                 intake.startIntakeAction(),
                 driveTo(LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
                 adjustLauncherVelocity(),
-                waitSeconds(0.5),
+                waitSeconds(0.1),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
                 driveTo(RED_GARDEN_END_X, RED_GARDEN_END_Y, 270),
                 waitSeconds(GARDEN_WAIT_SECONDS),
-                driveTo(LAUNCH_A_TAG_READ_X, LAUNCH_A_TAG_READ_Y, LAUNCH_A_HEADING),
+                driveTo(LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
+                waitSeconds(1.0),
                 checkAprilTag(SIDE_A_TAG_TIMEOUT_SECONDS, sideATag)
         );
         //Add Sequences here
@@ -48,58 +49,59 @@ public class NG_Red_Right_2_Tip extends MainAuto {
                 adjustLauncherVelocity(),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
+                driveTo(RED_FLOWER_A_LINE_X,RED_FLOWER_A_LINE_Y,270),
                 new ParallelAction(
                         intake.rampsDownAction(),
-                        //driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270)),
-                        splineTo(RED_FLOWER_A_LINE_X,RED_FLOWER_A_LINE_Y,270,195,250),
-                driveTo(RED_FLOWER_A_PICK_X, RED_FLOWER_A_PICK_Y, 270),
-                intake.rampsShakeAction(),
-                waitSeconds(FLOWER_A_WAIT_SECONDS),
-                driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270),
-                waitSeconds(.5),
-                intake.rampsUpAction(),
-                new ParallelAction(
-                        splineTo(LAUNCH_B_X, LAUNCH_B_Y,
-                                LAUNCH_B_HEADING, 175, 135),
-                        intake.rampsDownAction()//,
-                   //setLauncherVelocity(1180)
+                        driveTo(RED_FLOWER_A_PICK_X, RED_FLOWER_A_PICK_Y, 270)
                 ),
-                checkAprilTag(0, sideBReturnTag),
+                intake.rampsShakeAction(),
+                //waitSeconds(FLOWER_A_WAIT_SECONDS),
+                new ParallelAction(
+                    driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270),
+                    intake.rampsUpAction()
+                ),
+                splineTo(RED_FLOWER_B_LINE_X, RED_FLOWER_B_LINE_Y, LAUNCH_B_HEADING, 175, 135),
+                adjustLauncherVelocity(),
+                checkAprilTag(SIDE_A_TAG_TIMEOUT_SECONDS, sideBTag),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
+                intake.rampsDownAction(),
+                   //setLauncherVelocity(1180)
                 driveTo(RED_FLOWER_B_PICK_X,RED_FLOWER_B_PICK_Y, 180),
                 intake.rampsShakeAction(),
                //turnTo(190),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(2.5)
-        ));
+        );
 
         Action tipTwoSequence = new SequentialAction(
-                new ParallelAction(
-                        splineTo(LAUNCH_B_X, LAUNCH_B_Y,
-                                LAUNCH_B_HEADING, 180, 135),
-                        intake.rampsDownAction(),
-                       setLauncherVelocity(1180)
-                ),
+                splineTo(LAUNCH_B_X, LAUNCH_B_Y, LAUNCH_B_HEADING,180, 135),
+                setLauncherVelocity(1180),
                 adjustLauncherVelocity(),
                 checkAprilTag(0, sideBReturnTag),
                 autoAim.aimAction(),
-                launcher.launchFourPollenAction(),
-                driveTo(RED_FLOWER_B_PICK_X,RED_FLOWER_B_PICK_Y, 180),
-                intake.rampsShakeAction(),
-                turnTo(190),
+                new ParallelAction(
+                        intake.rampsDownAction(),
+                        driveTo(RED_FLOWER_B_PICK_X,RED_FLOWER_B_PICK_Y, 180)
+                ),
+                    intake.rampsShakeAction(),
+                autoAim.aimAction(),
+                //turnTo(190),
                 //driveTo(drive,LAUNCH_B_X,LAUNCH_B_Y,LAUNCH_B_HEADING),
                 launcher.launchFourPollenAction(2.5),
                 driveTo(B_WAYPOINT_X,B_WAYPOINT_Y,270),
                 driveTo(RED_FLOWER_A_LINE_X,RED_FLOWER_A_LINE_Y,270),
+                intake.rampsDownAction(),
                 driveTo(RED_FLOWER_A_PICK_X,RED_FLOWER_A_PICK_Y, 270),
                 new ParallelAction(
                         driveTo(RED_FLOWER_A_LINE_X,-44,270),
+                        intake.rampsUpAction(),
                         checkAprilTag(SIDE_A_TAG_TIMEOUT_SECONDS,sideAReturnTag)
                 ));
 
         Action finalOption = new SequentialAction(
                 driveTo(LAUNCH_A_X,LAUNCH_A_Y,LAUNCH_A_HEADING),
+                adjustLauncherVelocity(),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction()
         );

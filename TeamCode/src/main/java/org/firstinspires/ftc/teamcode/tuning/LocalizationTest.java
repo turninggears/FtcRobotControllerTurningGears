@@ -9,7 +9,7 @@ import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.RoadRunner.Drawing;
-import org.firstinspires.ftc.teamcode.RoadRunner.MecanumDriveBiobuzz;
+import org.firstinspires.ftc.teamcode.RoadRunner.MecanumDriveRecalibration;
 import org.firstinspires.ftc.teamcode.RoadRunner.TankDrive;
 
 public class LocalizationTest extends LinearOpMode {
@@ -17,8 +17,8 @@ public class LocalizationTest extends LinearOpMode {
     public void runOpMode() throws InterruptedException {
         telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
-        if (TuningOpModes.DRIVE_CLASS.equals(MecanumDriveBiobuzz.class)) {
-            MecanumDriveBiobuzz drive = new MecanumDriveBiobuzz(hardwareMap, new Pose2d(0, 0, 0));
+        if (TuningOpModes.DRIVE_CLASS.equals(MecanumDriveRecalibration.class)) {
+            MecanumDriveRecalibration drive = new MecanumDriveRecalibration(hardwareMap, new Pose2d(0, 0, 0));
 
             waitForStart();
 

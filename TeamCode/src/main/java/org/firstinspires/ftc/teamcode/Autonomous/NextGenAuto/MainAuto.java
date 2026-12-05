@@ -60,6 +60,7 @@ public abstract class MainAuto extends LinearOpMode {
     public static boolean LIGHTS_ENABLED = true;
 
     public static boolean EMERGENCY_PARK_ENABLED = true;
+    public static boolean POSITION_TELEMETRY_ENABLED = true;
 
     protected boolean AUTO_VELOCITY_ENABLED = false;
     protected boolean CONTINUOUS_AUTO_VELOCITY = false;
@@ -92,7 +93,7 @@ public abstract class MainAuto extends LinearOpMode {
     // LAUNCH POSITION A
     // =====================================
 
-    protected double LAUNCH_A_X = 60;
+    protected double LAUNCH_A_X = 56;
     protected double LAUNCH_A_Y = -35;
     protected double LAUNCH_A_HEADING = 325;
 
@@ -105,21 +106,21 @@ public abstract class MainAuto extends LinearOpMode {
 
 
 
-    protected double RED_GARDEN_END_X = 68;
+    protected double RED_GARDEN_END_X = 63;
     protected double RED_GARDEN_END_Y = -63.5;
 
-    protected double BLUE_GARDEN_END_X = 68;
+    protected double BLUE_GARDEN_END_X = 63;
     protected double BLUE_GARDEN_END_Y = -61;
 
     // =====================================
     // FLOWER A POSITIONS
     // =====================================
 
-    protected double RED_FLOWER_A_LINE_X = 24;
+    protected double RED_FLOWER_A_LINE_X = 20;
     protected double RED_FLOWER_A_LINE_Y = -48;
 
-    protected double RED_FLOWER_A_PICK_X = 24;
-    protected double RED_FLOWER_A_PICK_Y = -53;
+    protected double RED_FLOWER_A_PICK_X = 20;//24
+    protected double RED_FLOWER_A_PICK_Y = -56;//-53
 
     protected double BLUE_FLOWER_A_LINE_X = 24;
     protected double BLUE_FLOWER_A_LINE_Y = -50;
@@ -139,7 +140,7 @@ public abstract class MainAuto extends LinearOpMode {
     // =====================================
 
     protected double LAUNCH_B_X = -54;
-    protected double LAUNCH_B_Y = -12;
+    protected double LAUNCH_B_Y = -8;
     protected double LAUNCH_B_HEADING = 185;
 
     // =====================================
@@ -154,11 +155,11 @@ public abstract class MainAuto extends LinearOpMode {
     // FLOWER B POSITIONS
     // =====================================
 
-    protected double RED_FLOWER_B_LINE_X = -50;
-    protected double RED_FLOWER_B_LINE_Y = -25;
+    protected double RED_FLOWER_B_LINE_X = -52.85;//-50
+    protected double RED_FLOWER_B_LINE_Y = -24;
 
-    protected double RED_FLOWER_B_PICK_X = -58;
-    protected double RED_FLOWER_B_PICK_Y = -20;
+    protected double RED_FLOWER_B_PICK_X = -60;//-58
+    protected double RED_FLOWER_B_PICK_Y = -24;//-20.07
 
     protected double BLUE_FLOWER_B_LINE_X = -50;
     protected double BLUE_FLOWER_B_LINE_Y = -25;
@@ -170,8 +171,8 @@ public abstract class MainAuto extends LinearOpMode {
     // PARKING POSITION
     // =====================================
 
-    protected double RIGHT_PARK_X = -22;
-    protected double RIGHT_PARK_Y = -49;
+    protected double RIGHT_PARK_X = -24.5;//-22
+    protected double RIGHT_PARK_Y = -54;//-49
     protected double RIGHT_PARK_HEADING = 90;
 
     protected double LEFT_PARK_X = -50;
@@ -294,7 +295,6 @@ public abstract class MainAuto extends LinearOpMode {
 // =====================================
 
     private void updateSystems() {
-
         if (AUTO_VELOCITY_ENABLED && CONTINUOUS_AUTO_VELOCITY) {
             autoVelocity.update();
         }
@@ -304,6 +304,24 @@ public abstract class MainAuto extends LinearOpMode {
         if (LIGHTS_ENABLED && lights != null) {
             lights.updateAimLight(vision);
         }
+
+        updatePositionTelemetry();
+    }
+    // =====================================
+// ROBOT POSITION TELEMETRY
+// =====================================
+
+    private void updatePositionTelemetry() {
+        if (!POSITION_TELEMETRY_ENABLED) return;
+
+        drive.updatePoseEstimate();
+        Pose2d pose = drive.localizer.getPose();
+        double heading = (Math.toDegrees(pose.heading.toDouble()) + 360) % 360;
+
+        telemetry.addData("Actual X", "%.2f in", pose.position.x);
+        telemetry.addData("Actual Y", "%.2f in", pose.position.y);
+        telemetry.addData("Actual Heading", "%.2f deg", heading);
+        telemetry.update();
     }
     // =====================================
     // STRAIGHT LINE MOVEMENT
@@ -794,6 +812,15 @@ public abstract class MainAuto extends LinearOpMode {
             telemetry.addLine("Waiting for START");
 
             telemetry.update();
+
+            while (opModeInInit() && !isStopRequested()) {
+                telemetry.addData("Autonomous", getClass().getSimpleName());
+                telemetry.addData("Alliance", MatchSettings.getAlliance());
+                telemetry.addLine("Waiting for START");
+                updatePositionTelemetry();
+                telemetry.update();
+                sleep(50);
+            }
 
             waitForStart();
 

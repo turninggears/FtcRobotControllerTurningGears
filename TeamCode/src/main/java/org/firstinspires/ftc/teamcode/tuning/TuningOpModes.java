@@ -40,7 +40,8 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta;
-import org.firstinspires.ftc.teamcode.RoadRunner.MecanumDriveBiobuzz;
+import org.firstinspires.ftc.teamcode.RoadRunner.MecanumDriveRecalibration;
+import org.firstinspires.ftc.teamcode.RoadRunner.MecanumDriveRecalibration;
 import org.firstinspires.ftc.teamcode.RoadRunner.OTOSLocalizer;
 import org.firstinspires.ftc.teamcode.RoadRunner.PinpointLocalizer;
 import org.firstinspires.ftc.teamcode.RoadRunner.TankDrive;
@@ -53,7 +54,7 @@ import java.util.List;
 
 public final class TuningOpModes {
     // TODO: change this to TankDrive.class if you're using tank
-    public static final Class<?> DRIVE_CLASS = MecanumDriveBiobuzz.class;
+    public static final Class<?> DRIVE_CLASS = MecanumDriveRecalibration.class;
 
     public static final String GROUP = "quickstart";
     public static final boolean DISABLED = false;
@@ -128,16 +129,16 @@ public final class TuningOpModes {
         if (DISABLED) return;
 
         DriveViewFactory dvf;
-        if (DRIVE_CLASS.equals(MecanumDriveBiobuzz.class)) {
+        if (DRIVE_CLASS.equals(MecanumDriveRecalibration.class)) {
             dvf = hardwareMap -> {
-                MecanumDriveBiobuzz md = new MecanumDriveBiobuzz(hardwareMap, new Pose2d(0, 0, 0));
+                MecanumDriveRecalibration md = new MecanumDriveRecalibration(hardwareMap, new Pose2d(0, 0, 0));
                 LazyImu lazyImu = md.lazyImu;
 
                 List<EncoderGroup> encoderGroups = new ArrayList<>();
                 List<EncoderRef> leftEncs = new ArrayList<>(), rightEncs = new ArrayList<>();
                 List<EncoderRef> parEncs = new ArrayList<>(), perpEncs = new ArrayList<>();
-                if (md.localizer instanceof MecanumDriveBiobuzz.DriveLocalizer) {
-                    MecanumDriveBiobuzz.DriveLocalizer dl = (MecanumDriveBiobuzz.DriveLocalizer) md.localizer;
+                if (md.localizer instanceof MecanumDriveRecalibration.DriveLocalizer) {
+                    MecanumDriveRecalibration.DriveLocalizer dl = (MecanumDriveRecalibration.DriveLocalizer) md.localizer;
                     encoderGroups.add(new LynxQuadratureEncoderGroup(
                             hardwareMap.getAll(LynxModule.class),
                             Arrays.asList(dl.leftFront, dl.leftBack, dl.rightFront, dl.rightBack)
@@ -181,10 +182,10 @@ public final class TuningOpModes {
 
                 return new DriveView(
                     DriveType.MECANUM,
-                        MecanumDriveBiobuzz.PARAMS.inPerTick,
-                        MecanumDriveBiobuzz.PARAMS.maxWheelVel,
-                        MecanumDriveBiobuzz.PARAMS.minProfileAccel,
-                        MecanumDriveBiobuzz.PARAMS.maxProfileAccel,
+                        MecanumDriveRecalibration.PARAMS.inPerTick,
+                        MecanumDriveRecalibration.PARAMS.maxWheelVel,
+                        MecanumDriveRecalibration.PARAMS.minProfileAccel,
+                        MecanumDriveRecalibration.PARAMS.maxProfileAccel,
                         encoderGroups,
                         Arrays.asList(
                                 md.leftFront,
@@ -200,9 +201,9 @@ public final class TuningOpModes {
                         perpEncs,
                         lazyImu,
                         md.voltageSensor,
-                        () -> new MotorFeedforward(MecanumDriveBiobuzz.PARAMS.kS,
-                                MecanumDriveBiobuzz.PARAMS.kV / MecanumDriveBiobuzz.PARAMS.inPerTick,
-                                MecanumDriveBiobuzz.PARAMS.kA / MecanumDriveBiobuzz.PARAMS.inPerTick),
+                        () -> new MotorFeedforward(MecanumDriveRecalibration.PARAMS.kS,
+                                MecanumDriveRecalibration.PARAMS.kV / MecanumDriveRecalibration.PARAMS.inPerTick,
+                                MecanumDriveRecalibration.PARAMS.kA / MecanumDriveRecalibration.PARAMS.inPerTick),
                         0
                 );
             };

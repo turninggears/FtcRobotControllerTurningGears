@@ -40,7 +40,7 @@ public class NG_Red_Right_Only extends MainAuto {
                 setLauncherVelocity(1190),
                 intake.startIntakeAction(),
                 driveTo(LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
-                waitSeconds(.5),
+                waitSeconds(.25),
                 aimAtTarget(),
                 launcher.launchFourPollenAction()
         );
@@ -56,7 +56,6 @@ public class NG_Red_Right_Only extends MainAuto {
                 setLauncherVelocity(1190),
                 waitSeconds(1.0),
                 checkAprilTag(0.0, sideATag),
-                waitSeconds(1.0),
                 aimAtTarget(),
                 launcher.launchFourPollenAction()
         );

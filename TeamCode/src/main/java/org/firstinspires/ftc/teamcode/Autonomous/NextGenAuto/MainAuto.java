@@ -93,7 +93,7 @@ public abstract class MainAuto extends LinearOpMode {
     // LAUNCH POSITION A
     // =====================================
 
-    protected double LAUNCH_A_X = 56;
+    protected double LAUNCH_A_X = 54;
     protected double LAUNCH_A_Y = -35;
     protected double LAUNCH_A_HEADING = 325;
 
@@ -106,7 +106,7 @@ public abstract class MainAuto extends LinearOpMode {
 
 
 
-    protected double RED_GARDEN_END_X = 63;
+    protected double RED_GARDEN_END_X = 62;
     protected double RED_GARDEN_END_Y = -63.5;
 
     protected double BLUE_GARDEN_END_X = 63;

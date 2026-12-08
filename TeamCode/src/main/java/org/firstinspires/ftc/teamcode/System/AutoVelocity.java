@@ -19,16 +19,16 @@ public class AutoVelocity {
     public static double VELOCITY_OFFSET_STEP = 10.0;
 
     // Distance calibration points in inches
-    public static double DISTANCE_1 = 38.0;
-    public static double DISTANCE_2 = 48.0;
-    public static double DISTANCE_3 = 55.0;
-    public static double DISTANCE_4 = 60.0;
+    public static double DISTANCE_1 = 46.0;
+    public static double DISTANCE_2 = 55.0;
+    public static double DISTANCE_3 = 60.0;
+    public static double DISTANCE_4 = 75.0;
 
     // Launcher velocity calibration points
-    public static double VELOCITY_1 = 1175.0;
-    public static double VELOCITY_2 = 1180.0;
-    public static double VELOCITY_3 = 1210.0;
-    public static double VELOCITY_4 = 1230.0;
+    public static double VELOCITY_1 = 1180.0;
+    public static double VELOCITY_2 = 1210.0;
+    public static double VELOCITY_3 = 1240.0;
+    public static double VELOCITY_4 = 1420;
 
     // =====================================
     // SYSTEM VARIABLES

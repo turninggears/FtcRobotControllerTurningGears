@@ -39,7 +39,7 @@ public class NG_Red_Right_Only extends MainAuto {
 
         Action firstLaunch = new SequentialAction(
                 launcher.startPollenLauncherAction(),
-                setLauncherVelocity(1190),
+               // setLauncherVelocity(1190),
                 intake.startIntakeAction(),
                 driveTo(LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
                 waitSeconds(.25),
@@ -55,7 +55,8 @@ public class NG_Red_Right_Only extends MainAuto {
                 driveTo(RED_GARDEN_END_X, RED_GARDEN_END_Y, 270),
                 waitSeconds(GARDEN_WAIT_SECONDS),
                 driveTo(LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
-                setLauncherVelocity(1190),
+                //driveTo(LAUNCH_A_X,LAUNCH_A_Y,LAUNCH_A_HEADING),
+                //setLauncherVelocity(1190),
                 waitSeconds(1.0),
                 checkAprilTag(0.0, sideATag),
                 aimAtTarget(),
@@ -69,14 +70,13 @@ public class NG_Red_Right_Only extends MainAuto {
         Action flowerASequence = new SequentialAction(
                 new ParallelAction(
                         intake.rampsDownAction(),
-                        //driveTo(FLOWER_A_LINE_X, FLOWER_A_LINE_Y, 270)
-                        splineTo(RED_FLOWER_A_LINE_X,RED_FLOWER_A_LINE_Y,270,180,270)//for testing
-                ),
+                        driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270)
+                            ),
                 driveTo(RED_FLOWER_A_PICK_X, RED_FLOWER_A_PICK_Y, 270),
                 intake.rampsShakeAction(),
                 waitSeconds(1),
                 driveTo(RED_FLOWER_A_LINE_X, RED_FLOWER_A_LINE_Y, 270),
-                setLauncherVelocity(1195),
+               // setLauncherVelocity(1195),
                 new ParallelAction(
                         driveTo(LAUNCH_A_X, LAUNCH_A_Y, 330),
                         intake.rampsUpAction()

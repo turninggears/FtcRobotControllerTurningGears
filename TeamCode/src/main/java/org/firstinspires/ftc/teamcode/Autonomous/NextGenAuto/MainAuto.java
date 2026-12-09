@@ -107,10 +107,10 @@ public abstract class MainAuto extends LinearOpMode {
 
 
     protected double RED_GARDEN_END_X = 62;
-    protected double RED_GARDEN_END_Y = -64.0;
+    protected double RED_GARDEN_END_Y = -66.0;
 
     protected double BLUE_GARDEN_END_X = 62;
-    protected double BLUE_GARDEN_END_Y = -63;
+    protected double BLUE_GARDEN_END_Y = -66;
 
     // =====================================
     // FLOWER A POSITIONS

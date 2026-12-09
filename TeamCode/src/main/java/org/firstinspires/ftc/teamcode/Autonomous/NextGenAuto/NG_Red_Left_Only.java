@@ -39,8 +39,12 @@ public class NG_Red_Left_Only extends MainAuto {
 
         Action firstLaunch = new SequentialAction(
                 launcher.startPollenLauncherAction(),
-                setLauncherVelocity(1185),
+                //setLauncherVelocity(1185),
                 intake.startIntakeAction(),
+                driveTo(LAUNCH_C_X,LAUNCH_C_Y,LAUNCH_C_HEADING),
+                new ParallelAction(
+                        driveTo(RED_FLOWER_B_LINE_X, RED_FLOWER_B_LINE_Y, 180),
+                        intake.rampsDownAction()
                 checkAprilTag(0.0, sideBTag),
                 waitSeconds(1),
                 launcher.launchFourPollenAction()

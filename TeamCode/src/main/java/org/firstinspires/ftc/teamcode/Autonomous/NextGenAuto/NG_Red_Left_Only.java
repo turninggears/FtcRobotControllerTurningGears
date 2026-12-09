@@ -41,13 +41,14 @@ public class NG_Red_Left_Only extends MainAuto {
                 launcher.startPollenLauncherAction(),
                 //setLauncherVelocity(1185),
                 intake.startIntakeAction(),
+                checkAprilTag(0.0, sideBTag),
+                waitSeconds(1),
+                launcher.launchFourPollenAction(),
                 driveTo(LAUNCH_C_X,LAUNCH_C_Y,LAUNCH_C_HEADING),
                 new ParallelAction(
                         driveTo(RED_FLOWER_B_LINE_X, RED_FLOWER_B_LINE_Y, 180),
-                        intake.rampsDownAction()),
-                checkAprilTag(0.0, sideBTag),
-                waitSeconds(1),
-                launcher.launchFourPollenAction()
+                        intake.rampsDownAction())
+
         );
 
         // =====================================
@@ -58,10 +59,12 @@ public class NG_Red_Left_Only extends MainAuto {
                // setLauncherVelocity(1175),
                 driveTo(RED_FLOWER_B_PICK_X, RED_FLOWER_B_PICK_Y, 180),
                 intake.rampsShakeAction(),
-                waitSeconds(FLOWER_B_WAIT_SECONDS),
+                driveTo(RED_FLOWER_B_LINE_X,RED_FLOWER_B_LINE_Y,180),
                 turnTo(190),
+                autoAim.aimAction(),
+                //waitSeconds(FLOWER_B_WAIT_SECONDS),
                 launcher.launchFourPollenAction(3.0),
-                driveTo(RED_FLOWER_B_LINE_X, RED_FLOWER_B_LINE_Y, 180),
+                //driveTo(RED_FLOWER_B_LINE_X, RED_FLOWER_B_LINE_Y, 180),
                 intake.rampsUpAction()
         );
 

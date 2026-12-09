@@ -116,7 +116,7 @@ public abstract class MainAuto extends LinearOpMode {
     // FLOWER A POSITIONS
     // =====================================
 
-    protected double RED_FLOWER_A_LINE_X = 20;
+    protected double RED_FLOWER_A_LINE_X = 16;
     protected double RED_FLOWER_A_LINE_Y = -48;
 
     protected double RED_FLOWER_A_PICK_X = 20;//24
@@ -156,10 +156,10 @@ public abstract class MainAuto extends LinearOpMode {
     // =====================================
 
     protected double RED_FLOWER_B_LINE_X = -52.85;//-50
-    protected double RED_FLOWER_B_LINE_Y = -24;
+    protected double RED_FLOWER_B_LINE_Y = -20.00;
 
     protected double RED_FLOWER_B_PICK_X = -60;//-58
-    protected double RED_FLOWER_B_PICK_Y = -24;//-20.07
+    protected double RED_FLOWER_B_PICK_Y = -20.00;//-20.07
 
     protected double BLUE_FLOWER_B_LINE_X = -50;
     protected double BLUE_FLOWER_B_LINE_Y = -25;

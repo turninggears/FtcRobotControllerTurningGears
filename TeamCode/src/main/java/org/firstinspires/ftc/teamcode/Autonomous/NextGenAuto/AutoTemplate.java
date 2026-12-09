@@ -16,7 +16,9 @@ public class AutoTemplate extends MainAuto {
     protected void configureAuto() {
         alliance = MatchSettings.Alliance.RED;
         startRight();//change if left side
-        parkRight();//change if on left side
+        parkRight();//change if left side
+        AUTO_VELOCITY_ENABLED = true;
+        CONTINUOUS_AUTO_VELOCITY = true;
     }
 
 

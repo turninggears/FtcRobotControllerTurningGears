@@ -22,7 +22,7 @@ public class NG_Red_Right_2_Tip extends MainAuto {
         parkRight();
 
         AUTO_VELOCITY_ENABLED = true;
-        CONTINUOUS_AUTO_VELOCITY = false;
+        CONTINUOUS_AUTO_VELOCITY = true;
     }
 
 

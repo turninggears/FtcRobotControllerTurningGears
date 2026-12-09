@@ -21,6 +21,8 @@ public class NG_Red_Left_Only extends MainAuto {
         alliance = MatchSettings.Alliance.RED;
         startLeft();
         parkLeft();
+        AUTO_VELOCITY_ENABLED = true;
+        CONTINUOUS_AUTO_VELOCITY = true;
         USE_PARK_WAYPOINT = true;
     }
 

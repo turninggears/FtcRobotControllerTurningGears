@@ -22,6 +22,8 @@ public class NG_Red_Right_Only extends MainAuto {
         alliance = MatchSettings.Alliance.RED;
         startRight();
         parkRight();
+        AUTO_VELOCITY_ENABLED = true;
+        CONTINUOUS_AUTO_VELOCITY = true;
     }
 
     // =====================================

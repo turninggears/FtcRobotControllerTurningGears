@@ -44,7 +44,7 @@ public class NG_Red_Left_Only extends MainAuto {
                 driveTo(LAUNCH_C_X,LAUNCH_C_Y,LAUNCH_C_HEADING),
                 new ParallelAction(
                         driveTo(RED_FLOWER_B_LINE_X, RED_FLOWER_B_LINE_Y, 180),
-                        intake.rampsDownAction()
+                        intake.rampsDownAction()),
                 checkAprilTag(0.0, sideBTag),
                 waitSeconds(1),
                 launcher.launchFourPollenAction()
@@ -55,12 +55,7 @@ public class NG_Red_Left_Only extends MainAuto {
         // =====================================
 
         Action flowerBSequence = new SequentialAction(
-                driveTo(LAUNCH_C_X, LAUNCH_C_Y, LAUNCH_C_HEADING),
-                new ParallelAction(
-                        driveTo(RED_FLOWER_B_LINE_X, RED_FLOWER_B_LINE_Y, 180),
-                        intake.rampsDownAction()
-                ),
-                setLauncherVelocity(1175),
+               // setLauncherVelocity(1175),
                 driveTo(RED_FLOWER_B_PICK_X, RED_FLOWER_B_PICK_Y, 180),
                 intake.rampsShakeAction(),
                 waitSeconds(FLOWER_B_WAIT_SECONDS),

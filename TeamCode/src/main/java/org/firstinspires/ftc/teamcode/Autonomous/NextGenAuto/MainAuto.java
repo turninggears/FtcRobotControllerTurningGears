@@ -122,12 +122,6 @@ public abstract class MainAuto extends LinearOpMode {
     protected double RED_FLOWER_A_PICK_X = 20;//24
     protected double RED_FLOWER_A_PICK_Y = -56;//-53
 
-    protected double BLUE_FLOWER_A_LINE_X = 24;
-    protected double BLUE_FLOWER_A_LINE_Y = -50;
-
-    protected double BLUE_FLOWER_A_PICK_X = 24;
-    protected double BLUE_FLOWER_A_PICK_Y = -60;
-
     // =====================================
     // SIDE B WAYPOINT
     // =====================================
@@ -162,9 +156,9 @@ public abstract class MainAuto extends LinearOpMode {
     protected double RED_FLOWER_B_PICK_Y = -20.00;//-20.07
 
     protected double BLUE_FLOWER_B_LINE_X = -50;
-    protected double BLUE_FLOWER_B_LINE_Y = -25;
+    protected double BLUE_FLOWER_B_LINE_Y = -20;
 
-    protected double BLUE_FLOWER_B_PICK_X = -58;
+    protected double BLUE_FLOWER_B_PICK_X = -63;
     protected double BLUE_FLOWER_B_PICK_Y = -20;
 
     // =====================================
@@ -176,7 +170,7 @@ public abstract class MainAuto extends LinearOpMode {
     protected double RIGHT_PARK_HEADING = 90;
 
     protected double LEFT_PARK_X = -50;
-    protected double LEFT_PARK_Y = -54;
+    protected double LEFT_PARK_Y = -36;
     protected double LEFT_PARK_HEADING = 90;
 
     //selected parking position

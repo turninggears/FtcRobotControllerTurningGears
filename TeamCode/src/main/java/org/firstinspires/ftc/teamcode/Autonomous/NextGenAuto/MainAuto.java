@@ -172,7 +172,7 @@ public abstract class MainAuto extends LinearOpMode {
     // =====================================
 
     protected double RIGHT_PARK_X = -24.5;//-22
-    protected double RIGHT_PARK_Y = -50;//-49
+    protected double RIGHT_PARK_Y = -54;//-49
     protected double RIGHT_PARK_HEADING = 90;
 
     protected double LEFT_PARK_X = -53;

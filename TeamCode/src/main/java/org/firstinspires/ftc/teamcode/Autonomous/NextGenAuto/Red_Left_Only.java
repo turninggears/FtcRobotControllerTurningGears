@@ -9,7 +9,7 @@ import org.firstinspires.ftc.teamcode.System.MatchSettings;
 
 @Config
 @Autonomous(group = "NextGenAuto")
-public class NG_Red_Left_Only extends MainAuto {
+public class Red_Left_Only extends MainAuto {
 
     // =====================================
     // AUTONOMOUS SPECIFIC SETTINGS

@@ -4,8 +4,11 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
+
 import org.firstinspires.ftc.teamcode.System.MatchSettings;
 
+@Disabled
 @Config
 @Autonomous(group = "NextGenAuto")
 public class AutoTemplate extends MainAuto {

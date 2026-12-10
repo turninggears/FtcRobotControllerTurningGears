@@ -5,6 +5,7 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
+import com.acmerobotics.roadrunner.InstantAction;
 import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
@@ -12,19 +13,23 @@ import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.RoadRunner.MecanumDriveBiobuzz;
-import org.firstinspires.ftc.teamcode.System.AutoAim;
 import org.firstinspires.ftc.teamcode.System.Intake;
 import org.firstinspires.ftc.teamcode.System.Launcher;
 import org.firstinspires.ftc.teamcode.System.MatchSettings;
 import org.firstinspires.ftc.teamcode.System.Vision;
+import org.firstinspires.ftc.teamcode.System.Lights;
+import org.firstinspires.ftc.teamcode.System.AutoAim;
 
+@Disabled
 @Config
 @Autonomous(group = "Autonomous")
-public class Two_Tip_Test_Red extends LinearOpMode {
+public class OG_Red_Right_Only extends LinearOpMode {
 
+    private Lights lights;
     public static double AUTO_PARK_TRIGGER_SECONDS = 27.0;
     public static double SIDE_A_TAG_TIMEOUT_SECONDS = .01;
     public static int REQUIRED_TAG_DETECTIONS = 3;
@@ -33,17 +38,17 @@ public class Two_Tip_Test_Red extends LinearOpMode {
     public static double FLOWER_B_WAIT_SECONDS = .75;
 
     // Field coordinates, inches. Headings are degrees.
-    public static double LAUNCH_A_X = 60, LAUNCH_A_Y = -37, LAUNCH_A_HEADING = 325;
+    public static double LAUNCH_A_X = 60, LAUNCH_A_Y = -35, LAUNCH_A_HEADING = 325;
     public static double LAUNCH_A_TAG_READ_X = 60, LAUNCH_A_TAG_READ_Y = -35;
     public static double GARDEN_START_X = 70, GARDEN_START_Y = -50;
     public static double GARDEN_END_X = 68, GARDEN_END_Y = -63.5;
-    public static double FLOWER_A_LINE_X = 25, FLOWER_A_LINE_Y = -40;
-    public static double FLOWER_A_PICK_X = 25, FLOWER_A_PICK_Y = -57;
-     public static double B_WAYPOINT_X = -10, B_WAYPOINT_Y = -43;
+    public static double FLOWER_A_LINE_X = 24, FLOWER_A_LINE_Y = -48;
+    public static double FLOWER_A_PICK_X = 24, FLOWER_A_PICK_Y = -53;
+     public static double B_WAYPOINT_X = -15, B_WAYPOINT_Y = -35;
     public static double LAUNCH_B_X = -54, LAUNCH_B_Y = -12, LAUNCH_B_HEADING = 185;
     public static double FLOWER_B_LINE_X = -50, FLOWER_B_LINE_Y = -25;
     public static double FLOWER_B_PICK_X = -58, FLOWER_B_PICK_Y = -20;
-    public static double PARK_A_X = -21, PARK_A_Y = -55;
+    public static double PARK_B_X = -22, PARK_B_Y = -49;
 
     private void stopMechanisms(Launcher launcher, Intake intake) {
         launcher.stopPollenLauncher();
@@ -84,43 +89,6 @@ public class Two_Tip_Test_Red extends LinearOpMode {
                         Math.toDegrees(actualPose.heading.toDouble()));
 
                 return running;
-            }
-        };
-    }
-
-    private Action splineTo(MecanumDriveBiobuzz drive,
-                            double x, double y,
-                            double headingDegrees,
-                            double startTangentDegrees,
-                            double endTangentDegrees) {
-
-        return new Action() {
-
-            private Action trajectory;
-
-            @Override
-            public boolean run(TelemetryPacket packet) {
-
-                if (trajectory == null) {
-
-                    drive.updatePoseEstimate();
-
-                    Pose2d currentPose = drive.localizer.getPose();
-
-                    trajectory = drive.actionBuilder(currentPose)
-                            .setTangent(Math.toRadians(startTangentDegrees))
-                            .splineToLinearHeading(
-                                    new Pose2d(
-                                            x,
-                                            y,
-                                            Math.toRadians(headingDegrees)
-                                    ),
-                                    Math.toRadians(endTangentDegrees)
-                            )
-                            .build();
-                }
-
-                return trajectory.run(packet);
             }
         };
     }
@@ -215,6 +183,7 @@ public class Two_Tip_Test_Red extends LinearOpMode {
     /** Always monitors the 25-second limit, even during AprilTag waits. */
     private Action parkAtTimeout(MecanumDriveBiobuzz drive,
                                  Launcher launcher, Intake intake,
+                                 Vision vision,
                                  Action normalSequence) {
         return new Action() {
             private Action emergencyPark;
@@ -223,6 +192,7 @@ public class Two_Tip_Test_Red extends LinearOpMode {
             @Override
             public boolean run(TelemetryPacket packet) {
                 launcher.updatePollenLauncher();
+                lights.updateAimLight(vision);
                 double elapsed = getRuntime();
 
                 packet.put("Auto Elapsed Seconds", elapsed);
@@ -251,7 +221,7 @@ public class Two_Tip_Test_Red extends LinearOpMode {
 
                             drive.actionBuilder(currentPose)
                                     .strafeToLinearHeading(
-                                            new Vector2d(PARK_A_X, PARK_A_Y),
+                                            new Vector2d(PARK_B_X, PARK_B_Y),
                                             Math.toRadians(90))
                                     .build(),
 
@@ -298,6 +268,9 @@ public class Two_Tip_Test_Red extends LinearOpMode {
         Vision vision = new Vision(hardwareMap);
         AutoAim autoAim = new AutoAim(drive, vision);
 
+        lights = new Lights(hardwareMap);
+        lights.setAllianceLights();
+
         telemetry = new MultipleTelemetry(
                 telemetry, FtcDashboard.getInstance().getTelemetry());
         telemetry.addData("Autonomous", getClass().getSimpleName());
@@ -312,71 +285,56 @@ public class Two_Tip_Test_Red extends LinearOpMode {
         // First launch, garden pickup, then Launch A #2.
         Action opening = new SequentialAction(
                 launcher.startPollenLauncherAction(),
+                new InstantAction(() -> {
+                    Launcher.LAUNCHER_VELOCITY = 1190;
+                }),
                 intake.startIntakeAction(),
                 driveTo(drive, LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
-                waitSeconds(0.5),
+                waitSeconds(.5),
                 autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
                 driveTo(drive, GARDEN_END_X, GARDEN_END_Y, 270
                 ),
                 waitSeconds(GARDEN_WAIT_SECONDS),
-                driveTo(drive, LAUNCH_A_TAG_READ_X, LAUNCH_A_TAG_READ_Y, LAUNCH_A_HEADING),
-                checkAprilTag(vision, "Side A", SIDE_A_TAG_TIMEOUT_SECONDS, sideATag)
-        );
-
-// Only execute this if Launch A sees its required tag.
-        Action sideAOptional = new SequentialAction(
+                driveTo(drive, LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING
+                ),
+                new InstantAction(() -> {
+            Launcher.LAUNCHER_VELOCITY = 1190;
+        }),
+                waitSeconds(1.0),
+                checkAprilTag(vision, "Side A", 0.0, sideATag),
+                waitSeconds(1.0),
+                autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
                 new ParallelAction(
                         intake.rampsDownAction(),
-                        driveTo(drive, FLOWER_A_LINE_X, FLOWER_A_LINE_Y, 270)),
-                driveTo(drive, FLOWER_A_PICK_X, FLOWER_A_PICK_Y, 270),
-                 intake.rampsShakeAction(),
-                 waitSeconds(FLOWER_A_WAIT_SECONDS),
-                driveTo(drive, FLOWER_A_LINE_X, FLOWER_A_LINE_Y, 270),
-                waitSeconds(.5),
-                intake.rampsUpAction()
+                        driveTo(drive, FLOWER_A_LINE_X,FLOWER_A_LINE_Y,270)),
+                driveTo(drive,FLOWER_A_PICK_X,FLOWER_A_PICK_Y,270),
+                intake.rampsShakeAction(),
+                waitSeconds(1),
+                driveTo(drive, FLOWER_A_LINE_X,FLOWER_A_LINE_Y,270),
+                new InstantAction(() -> {
+                    Launcher.LAUNCHER_VELOCITY = 1195;
+                }),
+                new ParallelAction(
+                        driveTo(drive,LAUNCH_A_X,LAUNCH_A_Y,330),
+                        intake.rampsUpAction()
+                ),
+                checkAprilTag(vision, "Side A", 0.0, sideATag),
+                autoAim.aimAction(),
+                launcher.launchFourPollenAction()
+
+
         );
 
-        // New go to left side option
-
-        // Side B: launch, collect Flower B, return and launch again.
-        Action sideBSequence = new SequentialAction(
-                //driveTo(drive, B_WAYPOINT_X, B_WAYPOINT_Y,LAUNCH_B_HEADING),
-                new ParallelAction(
-                        splineTo(drive, LAUNCH_B_X, LAUNCH_B_Y,
-                                LAUNCH_B_HEADING, 180, 135),
-                    intake.rampsDownAction(),
-                        packet -> {
-                            Launcher.LAUNCHER_VELOCITY = 1180;
-                            return false;
-                        }
-                ),
-                checkAprilTag(vision, "Side B Return" , 0, sideBReturnTag),
-                launcher.launchFourPollenAction(),
-                driveTo(drive, FLOWER_B_PICK_X,FLOWER_B_PICK_Y, 180),
-               intake.rampsShakeAction(),
-               turnTo(drive,190),
-               //driveTo(drive,LAUNCH_B_X,LAUNCH_B_Y,LAUNCH_B_HEADING),
-               launcher.launchFourPollenAction(2.5),
-               driveTo(drive,B_WAYPOINT_X,B_WAYPOINT_Y,270),
-               driveTo(drive,FLOWER_A_LINE_X,FLOWER_A_LINE_Y,270),
-               driveTo(drive,FLOWER_A_PICK_X,FLOWER_A_PICK_Y, 270),
-               new ParallelAction(
-               driveTo(drive,FLOWER_A_LINE_X,-44,270),
-                       checkAprilTag(vision,"Side A",SIDE_A_TAG_TIMEOUT_SECONDS,sideATag)
-               ));
-
         Action endOptionalSequence = new SequentialAction(
-                driveTo(drive,LAUNCH_A_TAG_READ_X,LAUNCH_A_TAG_READ_Y,315)
+                driveTo(drive,LAUNCH_A_TAG_READ_X,LAUNCH_A_TAG_READ_Y,330)
         );
 
         // Normal finish also uses measured position, not a .fresh() chain.
         Action normalSequence = new SequentialAction(
                 opening,
-                ifDetected(sideATag, sideAOptional),
-                sideBSequence,
-                driveTo(drive, PARK_A_X, PARK_A_Y, 90),
+                driveTo(drive, PARK_B_X, PARK_B_Y, 90),
                 intake.rampsUpAction(),
                 packet -> {
                     stopMechanisms(launcher, intake);
@@ -389,7 +347,7 @@ public class Two_Tip_Test_Red extends LinearOpMode {
             if (isStopRequested()) return;
             resetRuntime();
 
-            Actions.runBlocking(parkAtTimeout(drive, launcher, intake, normalSequence));
+            Actions.runBlocking(parkAtTimeout(drive, launcher, intake,vision,normalSequence));
 
             drive.updatePoseEstimate();
             Pose2d finalPose = drive.localizer.getPose();
@@ -404,6 +362,10 @@ public class Two_Tip_Test_Red extends LinearOpMode {
             try {
                 stopMechanisms(launcher, intake);
             } finally {
+                lights.lightOff(0);
+                lights.lightOff(1);
+                lights.lightOff(2);
+
                 vision.close();
             }
         }

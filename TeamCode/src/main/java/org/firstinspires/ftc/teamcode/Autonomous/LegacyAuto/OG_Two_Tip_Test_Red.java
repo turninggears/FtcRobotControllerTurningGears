@@ -12,21 +12,21 @@ import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.RoadRunner.MecanumDriveBiobuzz;
+import org.firstinspires.ftc.teamcode.System.AutoAim;
 import org.firstinspires.ftc.teamcode.System.Intake;
 import org.firstinspires.ftc.teamcode.System.Launcher;
 import org.firstinspires.ftc.teamcode.System.MatchSettings;
 import org.firstinspires.ftc.teamcode.System.Vision;
-import org.firstinspires.ftc.teamcode.System.Lights;
-import org.firstinspires.ftc.teamcode.System.AutoAim;
 
+@Disabled
 @Config
 @Autonomous(group = "Autonomous")
-public class Red_Right_2_Tip extends LinearOpMode {
+public class OG_Two_Tip_Test_Red extends LinearOpMode {
 
-    private Lights lights;
     public static double AUTO_PARK_TRIGGER_SECONDS = 27.0;
     public static double SIDE_A_TAG_TIMEOUT_SECONDS = .01;
     public static int REQUIRED_TAG_DETECTIONS = 3;
@@ -86,6 +86,43 @@ public class Red_Right_2_Tip extends LinearOpMode {
                         Math.toDegrees(actualPose.heading.toDouble()));
 
                 return running;
+            }
+        };
+    }
+
+    private Action splineTo(MecanumDriveBiobuzz drive,
+                            double x, double y,
+                            double headingDegrees,
+                            double startTangentDegrees,
+                            double endTangentDegrees) {
+
+        return new Action() {
+
+            private Action trajectory;
+
+            @Override
+            public boolean run(TelemetryPacket packet) {
+
+                if (trajectory == null) {
+
+                    drive.updatePoseEstimate();
+
+                    Pose2d currentPose = drive.localizer.getPose();
+
+                    trajectory = drive.actionBuilder(currentPose)
+                            .setTangent(Math.toRadians(startTangentDegrees))
+                            .splineToLinearHeading(
+                                    new Pose2d(
+                                            x,
+                                            y,
+                                            Math.toRadians(headingDegrees)
+                                    ),
+                                    Math.toRadians(endTangentDegrees)
+                            )
+                            .build();
+                }
+
+                return trajectory.run(packet);
             }
         };
     }
@@ -180,7 +217,6 @@ public class Red_Right_2_Tip extends LinearOpMode {
     /** Always monitors the 25-second limit, even during AprilTag waits. */
     private Action parkAtTimeout(MecanumDriveBiobuzz drive,
                                  Launcher launcher, Intake intake,
-                                 Vision vision,
                                  Action normalSequence) {
         return new Action() {
             private Action emergencyPark;
@@ -189,7 +225,6 @@ public class Red_Right_2_Tip extends LinearOpMode {
             @Override
             public boolean run(TelemetryPacket packet) {
                 launcher.updatePollenLauncher();
-                lights.updateAimLight(vision);
                 double elapsed = getRuntime();
 
                 packet.put("Auto Elapsed Seconds", elapsed);
@@ -265,9 +300,6 @@ public class Red_Right_2_Tip extends LinearOpMode {
         Vision vision = new Vision(hardwareMap);
         AutoAim autoAim = new AutoAim(drive, vision);
 
-        lights = new Lights(hardwareMap);
-        lights.setAllianceLights();
-
         telemetry = new MultipleTelemetry(
                 telemetry, FtcDashboard.getInstance().getTelemetry());
         telemetry.addData("Autonomous", getClass().getSimpleName());
@@ -284,7 +316,8 @@ public class Red_Right_2_Tip extends LinearOpMode {
                 launcher.startPollenLauncherAction(),
                 intake.startIntakeAction(),
                 driveTo(drive, LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
-                waitSeconds(1),
+                waitSeconds(0.5),
+                autoAim.aimAction(),
                 launcher.launchFourPollenAction(),
                 driveTo(drive, GARDEN_END_X, GARDEN_END_Y, 270
                 ),
@@ -311,9 +344,10 @@ public class Red_Right_2_Tip extends LinearOpMode {
 
         // Side B: launch, collect Flower B, return and launch again.
         Action sideBSequence = new SequentialAction(
-                driveTo(drive, B_WAYPOINT_X, B_WAYPOINT_Y,LAUNCH_B_HEADING),
+                //driveTo(drive, B_WAYPOINT_X, B_WAYPOINT_Y,LAUNCH_B_HEADING),
                 new ParallelAction(
-                    driveTo(drive, LAUNCH_B_X, LAUNCH_B_Y,LAUNCH_B_HEADING),
+                        splineTo(drive, LAUNCH_B_X, LAUNCH_B_Y,
+                                LAUNCH_B_HEADING, 180, 135),
                     intake.rampsDownAction(),
                         packet -> {
                             Launcher.LAUNCHER_VELOCITY = 1180;
@@ -357,7 +391,7 @@ public class Red_Right_2_Tip extends LinearOpMode {
             if (isStopRequested()) return;
             resetRuntime();
 
-            Actions.runBlocking(parkAtTimeout(drive, launcher, intake,vision, normalSequence));
+            Actions.runBlocking(parkAtTimeout(drive, launcher, intake, normalSequence));
 
             drive.updatePoseEstimate();
             Pose2d finalPose = drive.localizer.getPose();
@@ -372,9 +406,6 @@ public class Red_Right_2_Tip extends LinearOpMode {
             try {
                 stopMechanisms(launcher, intake);
             } finally {
-                lights.lightOff(0);
-                lights.lightOff(1);
-                lights.lightOff(2);
                 vision.close();
             }
         }

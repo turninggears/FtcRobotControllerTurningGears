@@ -12,6 +12,7 @@ import com.acmerobotics.roadrunner.SequentialAction;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.RoadRunner.MecanumDriveBiobuzz;
@@ -22,10 +23,12 @@ import org.firstinspires.ftc.teamcode.System.Vision;
 import org.firstinspires.ftc.teamcode.System.Lights;
 import org.firstinspires.ftc.teamcode.System.AutoAim;
 
+@Disabled
 @Config
 @Autonomous(group = "Autonomous")
-public class Blue_Right_2_Tip extends LinearOpMode {
+public class OG_Red_Right_2_Tip extends LinearOpMode {
 
+    private Lights lights;
     public static double AUTO_PARK_TRIGGER_SECONDS = 27.0;
     public static double SIDE_A_TAG_TIMEOUT_SECONDS = .01;
     public static int REQUIRED_TAG_DETECTIONS = 3;
@@ -34,17 +37,17 @@ public class Blue_Right_2_Tip extends LinearOpMode {
     public static double FLOWER_B_WAIT_SECONDS = .75;
 
     // Field coordinates, inches. Headings are degrees.
-    public static double LAUNCH_A_X = 60, LAUNCH_A_Y = -35, LAUNCH_A_HEADING = 325;
+    public static double LAUNCH_A_X = 60, LAUNCH_A_Y = -37, LAUNCH_A_HEADING = 325;
     public static double LAUNCH_A_TAG_READ_X = 60, LAUNCH_A_TAG_READ_Y = -35;
-    public static double GARDEN_START_X = 68, GARDEN_START_Y = -50;
-    public static double GARDEN_END_X = 67, GARDEN_END_Y = -60;
-    public static double FLOWER_A_LINE_X = 30, FLOWER_A_LINE_Y = -50;
-    public static double FLOWER_A_PICK_X = 30, FLOWER_A_PICK_Y = -62;
-     public static double B_WAYPOINT_X = -15, B_WAYPOINT_Y = -35;
+    public static double GARDEN_START_X = 70, GARDEN_START_Y = -50;
+    public static double GARDEN_END_X = 68, GARDEN_END_Y = -63.5;
+    public static double FLOWER_A_LINE_X = 25, FLOWER_A_LINE_Y = -40;
+    public static double FLOWER_A_PICK_X = 25, FLOWER_A_PICK_Y = -57;
+     public static double B_WAYPOINT_X = -10, B_WAYPOINT_Y = -43;
     public static double LAUNCH_B_X = -54, LAUNCH_B_Y = -12, LAUNCH_B_HEADING = 185;
     public static double FLOWER_B_LINE_X = -50, FLOWER_B_LINE_Y = -25;
     public static double FLOWER_B_PICK_X = -58, FLOWER_B_PICK_Y = -20;
-    public static double PARK_A_X = -23, PARK_A_Y = -54;
+    public static double PARK_A_X = -21, PARK_A_Y = -55;
 
     private void stopMechanisms(Launcher launcher, Intake intake) {
         launcher.stopPollenLauncher();
@@ -179,6 +182,7 @@ public class Blue_Right_2_Tip extends LinearOpMode {
     /** Always monitors the 25-second limit, even during AprilTag waits. */
     private Action parkAtTimeout(MecanumDriveBiobuzz drive,
                                  Launcher launcher, Intake intake,
+                                 Vision vision,
                                  Action normalSequence) {
         return new Action() {
             private Action emergencyPark;
@@ -187,6 +191,7 @@ public class Blue_Right_2_Tip extends LinearOpMode {
             @Override
             public boolean run(TelemetryPacket packet) {
                 launcher.updatePollenLauncher();
+                lights.updateAimLight(vision);
                 double elapsed = getRuntime();
 
                 packet.put("Auto Elapsed Seconds", elapsed);
@@ -258,9 +263,12 @@ public class Blue_Right_2_Tip extends LinearOpMode {
         Launcher launcher = new Launcher(hardwareMap, telemetry);
         Intake intake = new Intake(hardwareMap, telemetry);
 
-        MatchSettings.setAlliance(MatchSettings.Alliance.BLUE);
+        MatchSettings.setAlliance(MatchSettings.Alliance.RED);
         Vision vision = new Vision(hardwareMap);
         AutoAim autoAim = new AutoAim(drive, vision);
+
+        lights = new Lights(hardwareMap);
+        lights.setAllianceLights();
 
         telemetry = new MultipleTelemetry(
                 telemetry, FtcDashboard.getInstance().getTelemetry());
@@ -351,7 +359,7 @@ public class Blue_Right_2_Tip extends LinearOpMode {
             if (isStopRequested()) return;
             resetRuntime();
 
-            Actions.runBlocking(parkAtTimeout(drive, launcher, intake, normalSequence));
+            Actions.runBlocking(parkAtTimeout(drive, launcher, intake,vision, normalSequence));
 
             drive.updatePoseEstimate();
             Pose2d finalPose = drive.localizer.getPose();
@@ -366,6 +374,9 @@ public class Blue_Right_2_Tip extends LinearOpMode {
             try {
                 stopMechanisms(launcher, intake);
             } finally {
+                lights.lightOff(0);
+                lights.lightOff(1);
+                lights.lightOff(2);
                 vision.close();
             }
         }

@@ -3,12 +3,14 @@ package org.firstinspires.ftc.teamcode.Autonomous.NextGenAuto;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import org.firstinspires.ftc.teamcode.RoadRunner.MecanumDriveBiobuzz;
 
+@Disabled
 @Config
 @Autonomous(group = "NextGenAuto")
-public class NG_Position_Test extends OpMode {
+public class Position_Test extends OpMode {
 
     // =====================================
     // STARTING POSITION

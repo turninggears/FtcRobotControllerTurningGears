@@ -155,7 +155,7 @@ public abstract class MainAuto extends LinearOpMode {
     // FLOWER B POSITIONS
     // =====================================
 
-    protected double RED_FLOWER_B_LINE_X = -50;//-50
+    protected double RED_FLOWER_B_LINE_X = -52;//-50
     protected double RED_FLOWER_B_LINE_Y = -24.00;
 
     protected double RED_FLOWER_B_PICK_X = -64;//-58
@@ -176,7 +176,7 @@ public abstract class MainAuto extends LinearOpMode {
     protected double RIGHT_PARK_HEADING = 90;
 
     protected double LEFT_PARK_X = -53;
-    protected double LEFT_PARK_Y = -37;
+    protected double LEFT_PARK_Y = -54;
     protected double LEFT_PARK_HEADING = 90;
 
     //selected parking position

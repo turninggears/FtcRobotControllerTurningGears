@@ -106,7 +106,7 @@ public abstract class MainAuto extends LinearOpMode {
 
 
 
-    protected double RED_GARDEN_END_X = 62;
+    protected double RED_GARDEN_END_X = 61.5;
     protected double RED_GARDEN_END_Y = -66.0;
 
     protected double BLUE_GARDEN_END_X = 62;
@@ -156,10 +156,10 @@ public abstract class MainAuto extends LinearOpMode {
     // =====================================
 
     protected double RED_FLOWER_B_LINE_X = -52;//-50
-    protected double RED_FLOWER_B_LINE_Y = -24.00;
+    protected double RED_FLOWER_B_LINE_Y = -26.00;
 
     protected double RED_FLOWER_B_PICK_X = -64;//-58
-    protected double RED_FLOWER_B_PICK_Y = -22.00;//-20.07
+    protected double RED_FLOWER_B_PICK_Y = -26.00;//-20.07
 
     protected double BLUE_FLOWER_B_LINE_X = -50;
     protected double BLUE_FLOWER_B_LINE_Y = -20;

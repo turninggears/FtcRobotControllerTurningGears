@@ -14,7 +14,7 @@ public class AutoVelocity {
     public static boolean AUTO_IDLE_ENABLED = true;
 
     public static double DEFAULT_VELOCITY = 1180.0;
-    public static double LAUNCHER_IDLE_VELOCITY = 1000;
+    public static double LAUNCHER_IDLE_VELOCITY = 1150;
     public static double AUTO_IDLE_DELAY_SECONDS = .35;
     public static double VELOCITY_OFFSET_STEP = 10.0;
 

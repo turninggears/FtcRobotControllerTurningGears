@@ -19,7 +19,7 @@ public class AutoAim {
     public static double AUTO_AIM_MAX_TURN = 0.35;
     public static double AUTO_AIM_MIN_TURN = 0.1;
 
-    public static double AUTO_AIM_OFFSET_DEGREES = 0.75;
+    public static double AUTO_AIM_OFFSET_DEGREES = .75;
     public static double AUTO_AIM_DIRECTION = 1.0;
 
     public static boolean AUTO_AIM_ENABLED = true;

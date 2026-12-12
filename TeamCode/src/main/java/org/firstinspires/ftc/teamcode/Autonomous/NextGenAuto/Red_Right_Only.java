@@ -57,8 +57,8 @@ public class Red_Right_Only extends MainAuto {
                 driveTo(LAUNCH_A_X, LAUNCH_A_Y, LAUNCH_A_HEADING),
                 //driveTo(LAUNCH_A_X,LAUNCH_A_Y,LAUNCH_A_HEADING),
                 //setLauncherVelocity(1190),
-                checkAprilTag(0.0, sideATag),
                 waitSeconds(1),
+                checkAprilTag(0.0, sideATag),
                 aimAtTarget(),
                 launcher.launchFourPollenAction()
         );

@@ -20,9 +20,9 @@ public class Intake {
     public  static double DEFLECTOR_POWER = 1.0;
 
     public static double RAMP_UP = 0.80;
-    public static double RAMP_DOWN = .0;
+    public static double RAMP_DOWN = 0.1;
 
-    public static double RAMP_SHAKE = .3;
+    public static double RAMP_SHAKE = 0.3;
 
     Servo rightRamp;
     Servo leftRamp;
@@ -88,8 +88,8 @@ public class Intake {
         rightRamp.setDirection(Servo.Direction.REVERSE);
         leftRamp.setDirection(Servo.Direction.FORWARD);
 
-        rightRamp.scaleRange(0.0, 1.0);
-        leftRamp.scaleRange(0.0, 1.0);
+        rightRamp.scaleRange(RAMP_DOWN, RAMP_UP);
+        leftRamp.scaleRange(RAMP_DOWN, RAMP_UP);
 
         // Default both ramps up
         rampsUp();

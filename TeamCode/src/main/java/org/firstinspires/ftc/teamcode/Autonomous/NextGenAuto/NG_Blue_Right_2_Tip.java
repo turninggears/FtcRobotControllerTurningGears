@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import org.firstinspires.ftc.teamcode.System.MatchSettings;
 
 @Config
+@Disabled
 @Autonomous(group = "NextGenAuto")
 public class NG_Blue_Right_2_Tip extends MainAuto {
 

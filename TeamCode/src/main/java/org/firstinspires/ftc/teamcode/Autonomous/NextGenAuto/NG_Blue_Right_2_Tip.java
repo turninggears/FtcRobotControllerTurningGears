@@ -5,11 +5,12 @@ import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.ParallelAction;
 import com.acmerobotics.roadrunner.SequentialAction;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.System.MatchSettings;
 
-@Config
 @Disabled
+@Config
 @Autonomous(group = "NextGenAuto")
 public class NG_Blue_Right_2_Tip extends MainAuto {
 

@@ -10,6 +10,11 @@ import org.firstinspires.ftc.teamcode.System.MatchSettings;
 @Autonomous(group = "NextGenAuto")
 public class Red_Park_Only extends MainAuto {
 
+    Action parkOnlyPause = new SequentialAction(
+
+            waitSeconds(25)
+    );
+
     //AUTONOMOUS SPECIFIC SETTINGS
 
     @Override
@@ -24,6 +29,7 @@ public class Red_Park_Only extends MainAuto {
     protected Action buildSequence() {
 
         return new SequentialAction(
+                parkOnlyPause,
                 park()
 
         );

@@ -10,8 +10,8 @@ import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 
 import org.firstinspires.ftc.teamcode.System.MatchSettings;
 
-@Config
 @Disabled
+@Config
 @Autonomous(group = "NextGenAuto")
 public class NG_Blue_Right_Only extends MainAuto {
 
